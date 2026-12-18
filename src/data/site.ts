@@ -13,7 +13,7 @@ export const site = {
   degree: 'Information Technology · Telkom University (2026)',
   // Fill in your real links here. Empty strings are automatically omitted so no broken links render.
   links: [
-    // { label: 'GitHub', href: 'https://github.com/your-username' },
+    { label: 'GitHub', href: 'https://github.com/husnulfk' },
     // { label: 'LinkedIn', href: 'https://linkedin.com/in/your-username' },
     // { label: 'Instagram', href: 'https://instagram.com/your-username' },
     // { label: 'Email', href: 'mailto:you@example.com' },
