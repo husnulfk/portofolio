@@ -6,8 +6,10 @@ const allProjects = (await getCollection('projects', ({ data }) => !data.draft))
   (a, b) => a.data.order - b.data.order
 );
 
-const mainProjects = allProjects.filter((p) => p.data.status !== 'archive');
-const archivedProjects = allProjects.filter((p) => p.data.status === 'archive');
+const mainProjects = allProjects.filter(
+  (p) => p.data.status !== 'archive' && p.data.category !== 'uiux'
+);
+const archivedCount = allProjects.length - mainProjects.length;
 
 const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))];
 ---
@@ -102,29 +104,15 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
   }
 
   {
-    archivedProjects.length > 0 && (
-      <section class="mt-14 border-t border-border-subtle pt-10">
-        <h2 class="text-base font-medium tracking-tight text-ink-primary">Archive</h2>
-        <p class="mt-1 text-sm text-ink-secondary">Older coursework, design explorations, and competitions.</p>
-
-        <ul class="mt-4 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface">
-          {archivedProjects.map((project) => (
-            <li>
-              <a
-                href={`/projects/${project.id}`}
-                class="flex min-h-[56px] flex-col justify-between gap-1 px-5 py-3.5 transition-colors hover:bg-surface-hover sm:flex-row sm:items-center sm:gap-4"
-              >
-                <div class="min-w-0">
-                  <span class="font-medium text-ink-primary">{project.data.title}</span>
-                  <span class="block text-sm text-ink-secondary sm:ml-3 sm:inline">
-                    {project.data.summary}
-                  </span>
-                </div>
-                <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    archivedCount > 0 && (
+      <section class="mt-12 border-t border-border-subtle pt-8">
+        <a
+          href="/archive"
+          class="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+        >
+          <span>View UI/UX & archived work ({archivedCount})</span>
+          <span aria-hidden="true">→</span>
+        </a>
       </section>
     )
   }

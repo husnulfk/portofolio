@@ -22,7 +22,7 @@ npm run build
    Salin `_templates/project.mdx` ke `src/content/projects/nama-project.mdx` (misal `logsieve.mdx`, `self-order.mdx`, `lms.mdx`), isi frontmatter, lalu ubah `draft: false`.
    - `status: "featured"` menampilkan project di grid bento halaman depan.
    - `status: "published"` menampilkan project di halaman `/projects`.
-   - `status: "archive"` menaruh project di bagian Arsip di bawah halaman `/projects` (cocok untuk desain lomba atau tugas kuliah lama).
+   - `status: "archive"` atau `category: "uiux"` menaruh karya di menu **Archive** (`/archive`), khusus untuk karya UI/UX lomba atau eksplorasi desain. Template siap pakai tersedia di `_templates/archive-uiux.mdx`.
    - `bentoSpan`: `"large"` (kartu besar kiri), `"wide"` (kanan atas), atau `"compact"` (kanan bawah).
    - Simpan screenshot project di `public/images/projects/` lalu referensikan lewat `coverImage: "/images/projects/nama.png"`.
 

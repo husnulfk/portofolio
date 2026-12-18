@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const archivedItems = (
+  await getCollection(
+    'projects',
+    ({ data }) => !data.draft && (data.status === 'archive' || data.category === 'uiux')
+  )
+).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Archive"
+  description="UI/UX explorations, competition entries, and archived work by Husnul Fikri."
+>
+  <section class="mb-8">
+    <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">Archive</h1>
+    <p class="mt-2 max-w-2xl text-base text-ink-secondary">
+      UI/UX design explorations, competition entries, and earlier experiments.
+    </p>
+  </section>
+
+  {
+    archivedItems.length > 0 ? (
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {archivedItems.map((item) => (
+          <a
+            href={`/projects/${item.id}`}
+            class="bento-card group flex flex-col justify-between p-5 sm:p-6"
+          >
+            <div>
+              {item.data.coverImage && (
+                <div class="mb-4 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
+                  <img
+                    src={item.data.coverImage}
+                    alt={`${item.data.title} preview`}
+                    loading="lazy"
+                    decoding="async"
+                    class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+              )}
+
+              <div class="flex items-start justify-between gap-3">
+                <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+                  {item.data.title}
+                </h2>
+                <span class="shrink-0 font-mono text-xs text-ink-muted">{item.data.year}</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                {item.data.summary}
+              </p>
+            </div>
+
+            {item.data.stack.length > 0 && (
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                {item.data.stack.map((tool) => (
+                  <span class="rounded-md border border-border-subtle bg-surface-inset px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div class="bento-card p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Empty archive</p>
+        <h2 class="mt-2 text-lg font-medium text-ink-primary">No archived UI/UX work yet</h2>
+        <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
+          Competition designs, Figma prototypes, and visual studies will appear here once added.
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>
