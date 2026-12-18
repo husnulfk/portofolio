@@ -110,12 +110,16 @@ function isActive(href: string): boolean {
 </header>
 
 <script>
-  const toggleBtn = document.getElementById('mobile-menu-toggle');
-  const panel = document.getElementById('mobile-nav-panel');
-  const iconOpen = document.getElementById('icon-menu-open');
-  const iconClose = document.getElementById('icon-menu-close');
+  const initMobileMenu = () => {
+    const toggleBtn = document.getElementById('mobile-menu-toggle');
+    const panel = document.getElementById('mobile-nav-panel');
+    const iconOpen = document.getElementById('icon-menu-open');
+    const iconClose = document.getElementById('icon-menu-close');
 
-  if (toggleBtn && panel && iconOpen && iconClose) {
+    if (!toggleBtn || !panel || !iconOpen || !iconClose) return;
+    if (toggleBtn.dataset.bound === 'true') return;
+    toggleBtn.dataset.bound = 'true';
+
     const closeMenu = () => {
       panel.classList.add('hidden');
       iconOpen.classList.remove('hidden');
@@ -142,5 +146,7 @@ function isActive(href: string): boolean {
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeMenu();
     });
-  }
+  };
+
+  document.addEventListener('astro:page-load', initMobileMenu);
 </script>

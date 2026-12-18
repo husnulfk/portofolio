@@ -56,10 +56,18 @@ const hasMultiple = images.length > 1;
 </div>
 
 <script>
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INTERVAL_MS = 1800;
+  let activeCleanups: Array<() => void> = [];
 
-  if (!prefersReducedMotion) {
+  const cleanupPreviews = () => {
+    activeCleanups.forEach((fn) => fn());
+    activeCleanups = [];
+  };
+
+  const initPreviews = () => {
+    cleanupPreviews();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const roots = document.querySelectorAll<HTMLElement>('[data-flow-preview="true"]');
 
     roots.forEach((root) => {
@@ -117,9 +125,17 @@ const hasMultiple = images.length > 1;
           { threshold: 0.25 }
         );
         observer.observe(triggerEl);
+        activeCleanups.push(() => {
+          observer.disconnect();
+          stop();
+        });
       } else {
         start();
+        activeCleanups.push(stop);
       }
     });
-  }
+  };
+
+  document.addEventListener('astro:page-load', initPreviews);
+  document.addEventListener('astro:before-swap', cleanupPreviews);
 </script>

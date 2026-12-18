@@ -152,33 +152,40 @@ const filters = [
 </BaseLayout>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter-btn');
-  const cards = document.querySelectorAll<HTMLElement>('.project-card');
-  const emptyState = document.getElementById('projects-empty-filter');
+  const initProjectFilters = () => {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter-btn');
+    const cards = document.querySelectorAll<HTMLElement>('.project-card');
+    const emptyState = document.getElementById('projects-empty-filter');
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const selected = btn.dataset.filter ?? 'all';
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('border-accent/60', active);
-        b.classList.toggle('bg-surface', active);
-        b.classList.toggle('text-ink-primary', active);
-        b.classList.toggle('border-border-subtle', !active);
-        b.classList.toggle('bg-canvas', !active);
-        b.classList.toggle('text-ink-secondary', !active);
+    buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.filter ?? 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('border-accent/60', active);
+          b.classList.toggle('bg-surface', active);
+          b.classList.toggle('text-ink-primary', active);
+          b.classList.toggle('border-border-subtle', !active);
+          b.classList.toggle('bg-canvas', !active);
+          b.classList.toggle('text-ink-secondary', !active);
+        });
+
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const match = selected === 'all' || card.dataset.category === selected;
+          card.classList.toggle('hidden', !match);
+          if (match) visibleCount += 1;
+        });
+
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', visibleCount > 0);
+        }
       });
-
-      let visibleCount = 0;
-      cards.forEach((card) => {
-        const match = selected === 'all' || card.dataset.category === selected;
-        card.classList.toggle('hidden', !match);
-        if (match) visibleCount += 1;
-      });
-
-      if (emptyState) {
-        emptyState.classList.toggle('hidden', visibleCount > 0);
-      }
     });
-  });
+  };
+
+  document.addEventListener('astro:page-load', initProjectFilters);
 </script>
