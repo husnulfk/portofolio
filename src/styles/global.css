@@ -10,11 +10,11 @@
   --color-ink-primary: #ededed;
   --color-ink-secondary: #9a9fa8;
   --color-ink-muted: #6e737c;
-  --color-accent: #f59e0b;
+  --color-accent: #ff4401;
 
   --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -37,7 +37,7 @@
   }
 
   ::selection {
-    background-color: rgba(245, 158, 11, 0.25);
+    background-color: rgba(255, 68, 1, 0.25);
     color: #ededed;
   }
 

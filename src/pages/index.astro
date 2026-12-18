@@ -28,13 +28,13 @@ const spanClass = (span: 'large' | 'wide' | 'compact', index: number) => {
 ---
 
 <BaseLayout>
-  <!-- Compact left-aligned intro strip (no heavy marketing hero) -->
+  <!-- Compact left-aligned intro strip (cedric.design editorial two-tone serif rhythm) -->
   <section class="mb-8 sm:mb-10">
-    <h1 class="font-serif text-2xl leading-snug tracking-tight text-ink-primary sm:text-4xl sm:leading-tight">
-      <span>{site.name}</span>
-      <span class="text-ink-secondary"> — {site.affiliation}</span>
+    <h1 class="font-serif text-[2rem] leading-[1.15] tracking-[-0.02em] text-ink-primary sm:text-[2.75rem]">
+      <span class="block">{site.name} —</span>
+      <span class="block text-ink-secondary">{site.affiliation}</span>
     </h1>
-    <p class="mt-2.5 max-w-2xl text-base leading-relaxed text-ink-secondary">
+    <p class="mt-3.5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base">
       {site.tagline}
     </p>
   </section>
