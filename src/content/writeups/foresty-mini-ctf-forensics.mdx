@@ -1,0 +1,90 @@
+---
+title: "Foresty Mini CTF — Forensics (4 Challenges)"
+event: "Foresty Mini CTF"
+category: "Forensics"
+date: 2026-12-11
+summary: "PNG RGB LSB extraction, Wireshark HTTP object export, Base100 emoji decoding, dan carving MP4 tersembunyi."
+draft: false
+---
+
+## 1. you can't even see in plain sight
+
+**Author:** `conan` · **File:** `sunset.png`
+
+### Analysis
+
+Pengecekan metadata dengan `exiftool sunset.png` dan inspeksi struktur chunk PNG menampilkan teks jebakan `FORESTY26{th1s_1s_n0t_th3_fl4g_n0t_s0_b34ut1ful_l1k3_th1s_ph0t0}` pada `tEXt` chunk (`Comment`). `binwalk` dan pengecekan byte setelah penanda `IEND` tidak menemukan data tambahan. Pemindaian `zsteg sunset.png` terhenti karena `SystemStackError: stack level too deep` akibat resolusi besar (`2296x4080`), sehingga ekstraksi bit *Least Significant Bit* (LSB) dilakukan manual.
+
+### Penyelesaian
+
+Ekstrak bit paling kanan (`c & 1`) dari tiga channel RGB pada 2.000 piksel pertama:
+
+```python
+from PIL import Image
+
+img = Image.open("sunset.png")
+pixels = list(img.getdata())[:2000]
+bits = "".join(str(c & 1) for p in pixels for c in p[:3])
+data = bytes(int(bits[i:i+8], 2) for i in range(0, len(bits) - 7, 8))
+print(data[:200])
+```
+
+**Flag:** `FORESTY26{5un537_15_b34u71ful_ju5t_l1k3_h3r}`
+
+---
+
+## 2. track every connection
+
+**Author:** `conan` · **File:** `capture.pcap`
+
+### Analysis
+
+Filter `http` di Wireshark menampilkan dua permintaan GET dari `127.0.0.1` ke `localhost:5478`: `GET /` dan `GET /curhatan.pdf`. Permintaan kedua mengembalikan `curhatan.pdf` berukuran 105.937 byte (`HTTP/1.0 200 OK`).
+
+### Penyelesaian
+
+Ekstrak file lewat `File > Export Objects > HTTP...` di Wireshark, simpan `curhatan.pdf`, lalu baca teks berukuran 1 pt tersembunyi di sudut kiri bawah halaman menggunakan `pdftotext curhatan.pdf -` atau `Ctrl + A` lalu salin ke editor teks.
+
+**Flag:** `FORESTY26{b4s1c_n3tw0rk_f0r3ns1c_1sn't_h4rd_1sn't_1t}`
+
+---
+
+## 3. what is this son??
+
+**Author:** `muhammad sumbul`
+
+### Analysis
+
+Deretan karakter emoji tanpa spasi pada deskripsi soal dikodekan dengan skema **Base100**, di mana tiap emoji memetakan satu byte ASCII dengan menggeser code point Unicode sejauh `0x1F3F7`.
+
+### Penyelesaian
+
+```python
+s = "🐽👆👉🐼👊👋👐🐩🐭👲👫👟🐪👩🐪👖👘👩🐪👖🐸👖👃🐧👋👖👦🐽👖👊👫🐪🐾🐫👥🐧👞👩👘👧👟👰👴"
+result = "".join(chr(ord(c) - 0x1F3F7) for c in s)
+print(result)
+```
+
+**Flag:** `FORESTY26{th3r3_ar3_A_L0T_oF_St3G4n0graphy}`
+
+---
+
+## 4. kokop kokop an
+
+**Author:** `whtrssdd` · **File:** `rawr.mp4`
+
+### Analysis
+
+Pemutar media berhenti setelah box `moov` video pertama berakhir. Pemeriksaan dengan `binwalk rawr.mp4` dan `grep -abo "ftypisom" rawr.mp4` menemukan header MP4 kedua sepanjang 5.900.685 byte menempel mulai offset byte `25.791.665`.
+
+### Penyelesaian
+
+Potong file mulai offset tersebut untuk mengekstrak video kedua:
+
+```bash
+tail -c +25791666 rawr.mp4 > hidden.mp4
+```
+
+Putar `hidden.mp4` untuk melihat teks flag di sisi kanan layar pada detik ke-5 hingga detik ke-6.
+
+**Flag:** `FORESTY26{k0k0p4n_k3k0mp4k4n}`

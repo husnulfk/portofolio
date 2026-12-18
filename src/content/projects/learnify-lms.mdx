@@ -1,0 +1,35 @@
+---
+title: "Learnify LMS"
+summary: "Client-side learning management system with student and manager workspaces."
+category: "web"
+status: "featured"
+bentoSpan: "compact"
+year: "2026"
+stack: ["React 19", "Tailwind CSS", "TanStack Query", "Zod", "CKEditor 5"]
+order: 3
+draft: false
+---
+
+## Overview
+
+Learnify is a frontend-only Learning Management System built with React 19, Vite 7, and Tailwind CSS 4. It separates Student and Manager workspaces and ships with four seeded Semester 1 Informatics courses stored in `localStorage` (`LEARNIFY_DEMO_STORE_V1`).
+
+## Student Workspace
+
+- Dashboard tracking level, total XP (+25 XP per completed lesson), and daily streak.
+- Course filtering by category and title search.
+- Numbered lesson path with progress bars across video and reading chapters.
+- Reading comfort controls: font sizing (`A-`, `A`, `A+`) and paper tint themes (`Warm Paper`, `Soft Sepia`, `Cozy Sand`).
+
+## Manager Workspace
+
+- Live overview counts for students, courses, video lessons, reading lessons, and completion rate.
+- Course creation, editing, and deletion with custom cover image uploads.
+- Lesson authoring supporting YouTube video IDs and CKEditor 5 rich text.
+- Student registration, profile updates, course enrollment, and student lesson player preview.
+
+## Stack
+
+- React 19, React Router 7, Tailwind CSS 4 (`@tailwindcss/typography`)
+- TanStack Query, React Hook Form, Zod
+- CKEditor 5, Vite 7 with Vercel SPA rewrites

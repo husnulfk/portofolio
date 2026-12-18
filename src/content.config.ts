@@ -14,6 +14,7 @@ const projects = defineCollection({
     repoUrl: z.string().url().optional(),
     demoUrl: z.string().url().optional(),
     coverImage: z.string().optional(),
+    previewLines: z.array(z.string()).optional(),
     order: z.number().default(100),
     draft: z.boolean().default(false),
   }),
@@ -24,7 +25,7 @@ const writeups = defineCollection({
   schema: z.object({
     title: z.string(),
     event: z.string().optional(),
-    category: z.enum(['Web', 'Forensics', 'Crypto', 'Pwn', 'Reverse', 'Misc']),
+    category: z.enum(['Web', 'Forensics', 'Crypto', 'Pwn', 'Reverse', 'OSINT', 'Misc']),
     date: z.coerce.date(),
     summary: z.string().optional(),
     draft: z.boolean().default(false),

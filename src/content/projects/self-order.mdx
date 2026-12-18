@@ -1,0 +1,38 @@
+---
+title: "Self Order (Kopi Teduh)"
+summary: "Table-based QR self-ordering web app and multi-role staff dashboard."
+category: "web"
+status: "featured"
+bentoSpan: "wide"
+year: "2026"
+stack: ["React 19", "TypeScript", "Vite", "Tailwind CSS", "TanStack Query"]
+order: 2
+draft: false
+---
+
+## Overview
+
+Frontend demo of a cafe QR self-ordering flow and operational staff dashboard. All menu items, orders, tables, and daily sales recaps persist in `localStorage` via a client-side mock database (`demoStore.ts`) so the full workflow runs without a backend server.
+
+## Customer Flow
+
+- Table selection (`Meja 01`–`Meja 06`) and camera-based QR code scanner (`jsqr`).
+- Searchable menu with sticky category tabs, drink variants (`Hot`/`Iced`, `Regular`/`Large`), add-ons, and custom item notes.
+- Cart drawer with quantity controls and order summary.
+- Simulated QRIS payment screen (`qrcode.react`) with one-click payment confirmation.
+- Live order status tracking: `pending_payment` → `paid` → `preparing` → `ready` → `completed`.
+
+## Staff Dashboard (`/admin`)
+
+Role-based access across three demo accounts (`owner`, `kasir`, `dapur`):
+
+- **Order board:** Manage incoming orders across preparation stages and preview/print receipts.
+- **Sales history:** Search, status filtering, and pagination.
+- **Daily recap:** Revenue summary plus category, item, hourly, and table breakdowns.
+- **Management:** Menu items, categories, table QR generator, staff accounts, and one-click seed data reset.
+
+## Stack
+
+- React 19, TypeScript, Vite 8, Tailwind CSS v4
+- TanStack Query v5, React Router v7
+- `qrcode.react` (QRIS & table QR generation), `jsqr` (camera QR scanner)

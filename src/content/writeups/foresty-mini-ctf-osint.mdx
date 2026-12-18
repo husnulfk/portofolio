@@ -1,0 +1,38 @@
+---
+title: "Foresty Mini CTF — OSINT (2 Challenges)"
+event: "Foresty Mini CTF"
+category: "OSINT"
+date: 2026-12-07
+summary: "Geolokasi arsitektur bandara lewat Google Lens dan korelasi jadwal penerbangan + metadata EXIF."
+draft: false
+---
+
+## 1. back to real life
+
+**Author:** `conan` · **File:** `chall.jpg`
+
+### Analysis
+
+Foto menampilkan fasad terminal bandara beratap melengkung besar pada malam hari. Format flag meminta Google Maps Plus Code dan kode pos.
+
+### Penyelesaian
+
+Pencocokan visual melalui Google Lens mengarah ke **Bandar Udara Internasional Sultan Hasanuddin Makassar**. Dari Google Maps pada titik terminal diperoleh Plus Code `WGCX+WP` dan kode pos `90552`.
+
+**Flag:** `FORESTY26{WGCX+WP_90552}`
+
+---
+
+## 2. delayed
+
+**Author:** `conan` · **File:** `chill.jpeg`
+
+### Analysis
+
+Layar informasi penerbangan pada foto menunjukkan lokasi di Terminal 1B Bandara Soekarno-Hatta (`CGK`), dengan satu jadwal berstatus terlambat: penerbangan `SJ580` tujuan Makassar (`UPG`), estimasi boarding `15:05`. Interior langit-langit membran putih dan meja kayu cocok dengan **Blue Sky Premier Lounge** (`BlueSky`).
+
+### Penyelesaian
+
+Inspeksi metadata dengan `exiftool chill.jpeg` menghasilkan `Date/Time Original` `2026:07:11` (`07/11/2026`). Susun seluruh komponen sesuai format flag tanpa spasi.
+
+**Flag:** `FORESTY26{CGK_UPG_07/11/2026_15:05_1B_BlueSky_SJ580}`

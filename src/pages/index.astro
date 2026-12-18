@@ -64,7 +64,7 @@ const spanClass = (span: 'large' | 'wide' | 'compact', index: number) => {
                 <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
               </div>
 
-              {project.data.coverImage && (
+              {project.data.coverImage ? (
                 <div class="mt-5 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
                   <img
                     src={project.data.coverImage}
@@ -74,6 +74,22 @@ const spanClass = (span: 'large' | 'wide' | 'compact', index: number) => {
                     class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                 </div>
+              ) : (
+                project.data.previewLines &&
+                project.data.previewLines.length > 0 && (
+                  <div class="mt-5 overflow-x-auto rounded-xl border border-border-subtle bg-surface-inset p-4 font-mono text-xs leading-relaxed text-ink-secondary">
+                    <div class="mb-3 flex items-center gap-1.5" aria-hidden="true">
+                      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                    </div>
+                    {project.data.previewLines.map((line) => (
+                      <p class={line.startsWith('$') ? 'text-ink-primary' : 'text-ink-secondary'}>
+                        {line}
+                      </p>
+                    ))}
+                  </div>
+                )
               )}
             </div>
 

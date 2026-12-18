@@ -1,0 +1,42 @@
+---
+title: "Scrambled Remedy — XOR Binary Reversing"
+event: "Foresty Mini CTF"
+category: "Reverse"
+date: 2026-12-12
+summary: "Membalikkan dua operasi XOR pada binary ELF 64-bit tanpa strip (check_secret dan print_link)."
+draft: false
+---
+
+**Author:** `whtrssdd` · **File:** `remedy`
+
+## Analysis
+
+Pemeriksaan awal dengan `file remedy` dan `strings` menunjukkan binary ELF 64-bit tanpa strip dengan tiga fungsi utama: `main`, `check_secret`, dan `print_link`.
+
+Fungsi `main` mencocokkan input pengguna sepanjang 13 karakter melalui `check_secret` menggunakan operasi `(input[i] ^ (i + 0x42)) == target[i]`. Jika valid, program menjalankan `print_link` yang mendekripsi 29 byte array pada stack dengan operasi XOR terhadap konstanta `0x5A` untuk menampilkan tautan tujuan.
+
+## Penyelesaian
+
+Balikkan kedua operasi XOR pada array byte `target` dan `link_enc` menggunakan skrip Python berikut:
+
+```python
+target = [
+    0x2C, 0x73, 0x1B, 0x28, 0x76, 0x35, 0x7B,
+    0x16, 0x29, 0x3E, 0x3E, 0x78, 0x7D
+]
+cure_key = "".join(chr(b ^ (i + 0x42)) for i, b in enumerate(target))
+print("Cure Key:", cure_key)
+
+link_enc = [
+    0x32, 0x2E, 0x2E, 0x2A, 0x29, 0x60, 0x75, 0x75,
+    0x29, 0x2E, 0x28, 0x3F, 0x3B, 0x37, 0x3B, 0x38,
+    0x36, 0x3F, 0x74, 0x39, 0x35, 0x37, 0x75, 0x3C,
+    0x36, 0x2B, 0x20, 0x6B, 0x33
+]
+link = "".join(chr(b ^ 0x5A) for b in link_enc)
+print("Purification Link:", link)
+```
+
+Skrip mencetak key `n0_m0r3_cur53` dan tautan `https://streamable.com/flqz1i`. Buka tautan tersebut atau masukkan key ke dalam program untuk mendapatkan flag.
+
+**Flag:** `FORESTY26{gu4_b1ngung_m4u_b1k1n_fl@g_4p4_j4d1_4ku_m1nt4_3@1_bu4t_g3n3r4t31n_y4ng_@l4y_b4ng3t}`

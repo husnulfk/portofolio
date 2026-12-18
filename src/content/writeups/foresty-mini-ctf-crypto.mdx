@@ -1,0 +1,102 @@
+---
+title: "Foresty Mini CTF — Cryptography (6 Challenges)"
+event: "Foresty Mini CTF"
+category: "Crypto"
+date: 2026-12-10
+summary: "Base64, Single-Byte XOR, XOR brute-force 0-255, long-to-bytes, RSA e=1, dan automasi socket SSL 50 ronde."
+draft: false
+---
+
+## 1. Basa Basi Enam Empat v1
+
+**Author:** `0x` · **Connect:** `ncat --ssl basabasienamempatv1.ctf.uwuu.dev 443`
+
+Terhubung lewat `ncat` mengembalikan string Base64. Decode dengan `base64 -d` atau CyberChef.
+
+**Flag:** `FORESTY26{y1pp3_!!!_y0u_kn0wn_b4s3_64_n0w_e05c7661}`
+
+---
+
+## 2. Belajar Dasar Dulu Geis v1
+
+**Author:** `0x` · **Connect:** `ncat --ssl belajardasardulugeisv1.ctf.uwuu.dev 443`
+
+Server mengembalikan `key` heksadesimal (contoh `0xf0`) dan array integer ciphertext `c`. Lakukan Single-Byte XOR pada tiap elemen:
+
+```python
+key = 0xf0
+c = [182, 191, 162, ...]  # array dari output server
+flag = "".join(chr(x ^ key) for x in c)
+print(flag)
+```
+
+**Flag:** `FORESTY26{b3l4j4r_funct10n_ch4r_g31s_!!!_a69b639d}`
+
+---
+
+## 3. Brute the XOR
+
+**Author:** `0x` · **Connect:** `ncat --ssl brutethexor.ctf.uwuu.dev 443`
+
+Server hanya memberi array integer tanpa key. Karena Single-Byte XOR hanya punya ruang kunci `0..255`, lakukan brute-force dan filter format flag:
+
+```python
+for key in range(256):
+    hasil = "".join(chr(c ^ key) for c in cipher)
+    if "{" in hasil and "}" in hasil:
+        print(f"Key {key}: {hasil}")
+```
+
+Key `215` menghasilkan flag valid.
+
+**Flag:** `FORESTY26{l41n_k4l1_j4ng4n_brut3f0rc3_p44ssw0rd_0rg_y4_381ef591}`
+
+---
+
+## 4. Bytes for Rivest v1
+
+**Author:** `0x` · **Connect:** `ncat --ssl bytesforrivestv1.ctf.uwuu.dev 443`
+
+Server mengirim bilangan desimal panjang (long integer). Konversi ke heksadesimal (`To Base` Radix 16) lalu `From Hex` di CyberChef (atau `long_to_bytes`) untuk membaca ASCII.
+
+**Flag:** `FORESTY26{n0w_y0u_kn0w_wh4t's_byt3s_4nd_b1g_1nt_th1s_c4n_us3_0n_RSA_d94af2d7}`
+
+---
+
+## 5. Mini Rivest
+
+**Author:** `0x` · **Connect:** `ncat --ssl minirivest.ctf.uwuu.dev 443`
+
+Server memberi `e = 1` dan ciphertext `c`. Dalam RSA (`c ≡ m^e mod n`), eksponen `e = 1` berarti `c == m` tanpa enkripsi.
+
+```python
+h = hex(c)[2:]
+h = "0" * (len(h) % 2) + h
+print(bytes.fromhex(h).decode())
+```
+
+**Flag:** `FORESTY26{e=1??_4r3_y0u_k1dd1ng_me_??_1t's_s4m3_n0_3ncrypt_101_acac539a}`
+
+---
+
+## 6. Hexy v2
+
+**Author:** `0x` · **Connect:** `ncat --ssl hexyv2.ctf.uwuu.dev 443`
+
+Server meminta decode string hex ke ASCII sebanyak 50 ronde dengan batas waktu singkat. Automasi memakai `socket` dan `ssl`:
+
+```python
+import re, ssl, socket
+
+H = "hexyv2.ctf.uwuu.dev"
+s = ssl.create_default_context().wrap_socket(socket.create_connection((H, 443)), server_hostname=H)
+
+for line in s.makefile("rb"):
+    line = line.decode(errors="replace").strip()
+    print(line)
+    if re.fullmatch(r"[0-9a-fA-F]{8,}", line):
+        ans = bytes.fromhex(line).decode(errors="replace")
+        s.sendall(ans.encode() + b"\n")
+```
+
+**Flag:** `FORESTY26{h3xy_d0_4n_4ut0m4t10n_:p_1e4db163}`
