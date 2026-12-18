@@ -1,9 +1,9 @@
 ---
-title: "Scrambled Remedy — XOR Binary Reversing"
+title: "Scrambled Remedy: XOR Binary Reversing"
 event: "Foresty Mini CTF"
 category: "Reverse"
 date: 2026-12-12
-summary: "Membalikkan dua operasi XOR pada binary ELF 64-bit tanpa strip (check_secret dan print_link)."
+summary: "Reversing two XOR routines inside an unstripped 64-bit ELF binary (check_secret and print_link)."
 draft: false
 ---
 
@@ -11,13 +11,13 @@ draft: false
 
 ## Analysis
 
-Pemeriksaan awal dengan `file remedy` dan `strings` menunjukkan binary ELF 64-bit tanpa strip dengan tiga fungsi utama: `main`, `check_secret`, dan `print_link`.
+Running `file remedy` and `strings` shows an unstripped 64-bit ELF binary with three core functions: `main`, `check_secret`, and `print_link`.
 
-Fungsi `main` mencocokkan input pengguna sepanjang 13 karakter melalui `check_secret` menggunakan operasi `(input[i] ^ (i + 0x42)) == target[i]`. Jika valid, program menjalankan `print_link` yang mendekripsi 29 byte array pada stack dengan operasi XOR terhadap konstanta `0x5A` untuk menampilkan tautan tujuan.
+`main` validates a 13-character input through `check_secret` using `(input[i] ^ (i + 0x42)) == target[i]`. Once valid, the binary invokes `print_link`, which XOR-decrypts a 29-byte stack array against `0x5A` to print the destination URL.
 
-## Penyelesaian
+## Solution
 
-Balikkan kedua operasi XOR pada array byte `target` dan `link_enc` menggunakan skrip Python berikut:
+Reverse both XOR operations against the `target` and `link_enc` byte arrays in Python:
 
 ```python
 target = [
@@ -37,6 +37,6 @@ link = "".join(chr(b ^ 0x5A) for b in link_enc)
 print("Purification Link:", link)
 ```
 
-Skrip mencetak key `n0_m0r3_cur53` dan tautan `https://streamable.com/flqz1i`. Buka tautan tersebut atau masukkan key ke dalam program untuk mendapatkan flag.
+The script outputs the key `n0_m0r3_cur53` and the link `https://streamable.com/flqz1i`. Open the video link or pass the key to the binary to retrieve the flag.
 
 **Flag:** `FORESTY26{gu4_b1ngung_m4u_b1k1n_fl@g_4p4_j4d1_4ku_m1nt4_3@1_bu4t_g3n3r4t31n_y4ng_@l4y_b4ng3t}`

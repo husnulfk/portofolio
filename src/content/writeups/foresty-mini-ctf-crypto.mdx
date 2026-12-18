@@ -1,9 +1,9 @@
 ---
-title: "Foresty Mini CTF — Cryptography (6 Challenges)"
+title: "Foresty Mini CTF: Cryptography (6 Challenges)"
 event: "Foresty Mini CTF"
 category: "Crypto"
 date: 2026-12-10
-summary: "Base64, Single-Byte XOR, XOR brute-force 0-255, long-to-bytes, RSA e=1, dan automasi socket SSL 50 ronde."
+summary: "Base64, single-byte XOR, 0-255 XOR brute-force, long-to-bytes conversion, RSA e=1, and 50-round SSL automation."
 draft: false
 ---
 
@@ -11,7 +11,7 @@ draft: false
 
 **Author:** `0x` · **Connect:** `ncat --ssl basabasienamempatv1.ctf.uwuu.dev 443`
 
-Terhubung lewat `ncat` mengembalikan string Base64. Decode dengan `base64 -d` atau CyberChef.
+Connecting via `ncat` returns a Base64-encoded string. Decode it with `base64 -d` or CyberChef to reveal the flag.
 
 **Flag:** `FORESTY26{y1pp3_!!!_y0u_kn0wn_b4s3_64_n0w_e05c7661}`
 
@@ -21,11 +21,11 @@ Terhubung lewat `ncat` mengembalikan string Base64. Decode dengan `base64 -d` at
 
 **Author:** `0x` · **Connect:** `ncat --ssl belajardasardulugeisv1.ctf.uwuu.dev 443`
 
-Server mengembalikan `key` heksadesimal (contoh `0xf0`) dan array integer ciphertext `c`. Lakukan Single-Byte XOR pada tiap elemen:
+The server outputs a hex `key` (such as `0xf0`) and an integer ciphertext array `c`. XOR each element with `key`:
 
 ```python
 key = 0xf0
-c = [182, 191, 162, ...]  # array dari output server
+c = [182, 191, 162, ...]  # integer array from server output
 flag = "".join(chr(x ^ key) for x in c)
 print(flag)
 ```
@@ -38,16 +38,16 @@ print(flag)
 
 **Author:** `0x` · **Connect:** `ncat --ssl brutethexor.ctf.uwuu.dev 443`
 
-Server hanya memberi array integer tanpa key. Karena Single-Byte XOR hanya punya ruang kunci `0..255`, lakukan brute-force dan filter format flag:
+The server returns a single-byte XOR integer array without the key. Brute-force all 256 possible keys and filter for flag braces:
 
 ```python
 for key in range(256):
-    hasil = "".join(chr(c ^ key) for c in cipher)
-    if "{" in hasil and "}" in hasil:
-        print(f"Key {key}: {hasil}")
+    out = "".join(chr(c ^ key) for c in cipher)
+    if "{" in out and "}" in out:
+        print(f"Key {key}: {out}")
 ```
 
-Key `215` menghasilkan flag valid.
+Key `215` recovers the plaintext flag.
 
 **Flag:** `FORESTY26{l41n_k4l1_j4ng4n_brut3f0rc3_p44ssw0rd_0rg_y4_381ef591}`
 
@@ -57,7 +57,7 @@ Key `215` menghasilkan flag valid.
 
 **Author:** `0x` · **Connect:** `ncat --ssl bytesforrivestv1.ctf.uwuu.dev 443`
 
-Server mengirim bilangan desimal panjang (long integer). Konversi ke heksadesimal (`To Base` Radix 16) lalu `From Hex` di CyberChef (atau `long_to_bytes`) untuk membaca ASCII.
+The server returns a large decimal integer representing raw bytes (`long_to_bytes`). Convert the decimal value to base 16 (`To Base`, Radix 16) and decode with `From Hex` in CyberChef.
 
 **Flag:** `FORESTY26{n0w_y0u_kn0w_wh4t's_byt3s_4nd_b1g_1nt_th1s_c4n_us3_0n_RSA_d94af2d7}`
 
@@ -67,7 +67,7 @@ Server mengirim bilangan desimal panjang (long integer). Konversi ke heksadesima
 
 **Author:** `0x` · **Connect:** `ncat --ssl minirivest.ctf.uwuu.dev 443`
 
-Server memberi `e = 1` dan ciphertext `c`. Dalam RSA (`c ≡ m^e mod n`), eksponen `e = 1` berarti `c == m` tanpa enkripsi.
+The server provides public exponent `e = 1` and ciphertext `c`. Under RSA (`c ≡ m^e mod n`), `e = 1` leaves `c == m` unencrypted.
 
 ```python
 h = hex(c)[2:]
@@ -83,7 +83,7 @@ print(bytes.fromhex(h).decode())
 
 **Author:** `0x` · **Connect:** `ncat --ssl hexyv2.ctf.uwuu.dev 443`
 
-Server meminta decode string hex ke ASCII sebanyak 50 ronde dengan batas waktu singkat. Automasi memakai `socket` dan `ssl`:
+The service prompts for 50 consecutive hex-to-ASCII decodes under a tight timeout. Automate the interaction with Python's `socket` and `ssl` modules:
 
 ```python
 import re, ssl, socket

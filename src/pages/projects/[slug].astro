@@ -12,17 +12,16 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const isArchive = project.data.status === 'archive' || project.data.category === 'uiux';
 ---
 
 <BaseLayout title={project.data.title} description={project.data.summary}>
   <article class="mx-auto max-w-3xl">
     <a
-      href={isArchive ? '/archive' : '/projects'}
+      href="/projects"
       class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
     >
       <span aria-hidden="true">←</span>
-      <span>{isArchive ? 'Back to Archive' : 'Back to Projects'}</span>
+      <span>Back to Projects</span>
     </a>
 
     <header class="mt-4 border-b border-border-subtle pb-8">

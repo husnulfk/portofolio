@@ -7,50 +7,50 @@ const allProjects = (await getCollection('projects', ({ data }) => !data.draft))
   (a, b) => a.data.order - b.data.order
 );
 
-const mainProjects = allProjects.filter(
-  (p) => p.data.status !== 'archive' && p.data.category !== 'uiux'
-);
-const archivedCount = allProjects.length - mainProjects.length;
-
-const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))];
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'web', label: 'Web' },
+  { id: 'cli', label: 'CLI' },
+  { id: 'uiux', label: 'UI/UX' },
+];
 ---
 
-<BaseLayout title="Projects" description="Project archive of Husnul Fikri.">
+<BaseLayout title="Projects" description="Selected web apps, CLI tools, and UI/UX work by Husnul Fikri.">
   <section class="mb-8">
     <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">Projects</h1>
     <p class="mt-2 max-w-2xl text-base text-ink-secondary">
-      Selected builds, tools, and coursework experiments.
+      Web applications, command-line tools, and UI/UX explorations.
     </p>
   </section>
 
-  {
-    mainProjects.length > 0 ? (
-      <>
-        {categories.length > 2 && (
-          <div
-            role="group"
-            aria-label="Filter projects by category"
-            class="mb-6 flex flex-wrap gap-2"
-          >
-            {categories.map((cat) => (
-              <button
-                type="button"
-                data-filter={cat}
-                class:list={[
-                  'project-filter-btn inline-flex min-h-[44px] items-center rounded-xl border px-3.5 font-mono text-xs uppercase tracking-wider transition-colors',
-                  cat === 'all'
-                    ? 'border-accent/60 bg-surface text-ink-primary'
-                    : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink-primary',
-                ]}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
+  <div
+    role="group"
+    aria-label="Filter projects by category"
+    class="mb-6 flex flex-wrap gap-2"
+  >
+    {
+      filters.map((filter) => (
+        <button
+          type="button"
+          data-filter={filter.id}
+          class:list={[
+            'project-filter-btn inline-flex min-h-[44px] items-center rounded-xl border px-3.5 font-mono text-xs tracking-wider transition-colors',
+            filter.id === 'all'
+              ? 'border-accent/60 bg-surface text-ink-primary'
+              : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+          ]}
+        >
+          {filter.label}
+        </button>
+      ))
+    }
+  </div>
 
+  {
+    allProjects.length > 0 ? (
+      <>
         <div id="projects-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {mainProjects.map((project) => (
+          {allProjects.map((project) => (
             <a
               href={`/projects/${project.id}`}
               data-category={project.data.category}
@@ -82,7 +82,7 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
                 ) : (
                   project.data.previewLines &&
                   project.data.previewLines.length > 0 && (
-                    <div class="terminal-idle mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface-inset p-3.5 font-mono text-xs leading-relaxed text-ink-secondary">
+                    <div class="terminal-idle mt-4 flex aspect-video flex-col justify-center overflow-x-auto rounded-xl border border-border-subtle bg-surface-inset p-3.5 font-mono text-xs leading-relaxed text-ink-secondary">
                       <div class="mb-2.5 flex items-center justify-between" aria-hidden="true">
                         <div class="flex items-center gap-1.5">
                           <span class="h-2 w-2 rounded-full bg-border-strong"></span>
@@ -94,7 +94,7 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
                           <span>RDONLY</span>
                         </span>
                       </div>
-                      {project.data.previewLines.slice(0, 4).map((line, lineIdx) => (
+                      {project.data.previewLines.slice(0, 5).map((line, lineIdx) => (
                         <p
                           class:list={[
                             'truncate rounded px-1.5 py-0.5',
@@ -106,7 +106,10 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
                         >
                           {line}
                           {line.startsWith('$') && (
-                            <span class="terminal-cursor ml-1 inline-block h-3 w-1.5 bg-accent align-middle" aria-hidden="true"></span>
+                            <span
+                              class="terminal-cursor ml-1 inline-block h-3 w-1.5 bg-accent align-middle"
+                              aria-hidden="true"
+                            ></span>
                           )}
                         </p>
                       ))}
@@ -127,29 +130,23 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
             </a>
           ))}
         </div>
+
+        <div id="projects-empty-filter" class="bento-card hidden p-6 sm:p-8">
+          <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">No matches</p>
+          <h2 class="mt-2 text-lg font-medium text-ink-primary">No projects in this category yet</h2>
+          <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
+            Entries added under this category will appear here automatically.
+          </p>
+        </div>
       </>
     ) : (
       <div class="bento-card p-6 sm:p-8">
         <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Empty directory</p>
         <h2 class="mt-2 text-lg font-medium text-ink-primary">No projects published yet</h2>
         <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
-          This shelf is ready for upcoming web apps, CLI tools, and experiments.
+          Web apps, CLI tools, and UI/UX studies will appear here once added.
         </p>
       </div>
-    )
-  }
-
-  {
-    archivedCount > 0 && (
-      <section class="mt-12 border-t border-border-subtle pt-8">
-        <a
-          href="/archive"
-          class="inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
-        >
-          <span>View UI/UX & archived work ({archivedCount})</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </section>
     )
   }
 </BaseLayout>
@@ -157,6 +154,7 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter-btn');
   const cards = document.querySelectorAll<HTMLElement>('.project-card');
+  const emptyState = document.getElementById('projects-empty-filter');
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -171,10 +169,16 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
         b.classList.toggle('text-ink-secondary', !active);
       });
 
+      let visibleCount = 0;
       cards.forEach((card) => {
         const match = selected === 'all' || card.dataset.category === selected;
         card.classList.toggle('hidden', !match);
+        if (match) visibleCount += 1;
       });
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
     });
   });
 </script>

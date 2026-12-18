@@ -1,9 +1,9 @@
 ---
-title: "Foresty Mini CTF — OSINT (2 Challenges)"
+title: "Foresty Mini CTF: OSINT (2 Challenges)"
 event: "Foresty Mini CTF"
 category: "OSINT"
 date: 2026-12-07
-summary: "Geolokasi arsitektur bandara lewat Google Lens dan korelasi jadwal penerbangan + metadata EXIF."
+summary: "Airport terminal geolocation via Google Lens and flight board correlation with EXIF metadata."
 draft: false
 ---
 
@@ -13,11 +13,11 @@ draft: false
 
 ### Analysis
 
-Foto menampilkan fasad terminal bandara beratap melengkung besar pada malam hari. Format flag meminta Google Maps Plus Code dan kode pos.
+The night photo captures an airport terminal exterior with a distinctive curved roof. The flag format requires the Google Maps Plus Code and postal code.
 
-### Penyelesaian
+### Solution
 
-Pencocokan visual melalui Google Lens mengarah ke **Bandar Udara Internasional Sultan Hasanuddin Makassar**. Dari Google Maps pada titik terminal diperoleh Plus Code `WGCX+WP` dan kode pos `90552`.
+Reverse image search with Google Lens identifies **Sultan Hasanuddin International Airport** in Makassar. Inspecting the terminal pin on Google Maps gives Plus Code `WGCX+WP` and postal code `90552`.
 
 **Flag:** `FORESTY26{WGCX+WP_90552}`
 
@@ -29,10 +29,10 @@ Pencocokan visual melalui Google Lens mengarah ke **Bandar Udara Internasional S
 
 ### Analysis
 
-Layar informasi penerbangan pada foto menunjukkan lokasi di Terminal 1B Bandara Soekarno-Hatta (`CGK`), dengan satu jadwal berstatus terlambat: penerbangan `SJ580` tujuan Makassar (`UPG`), estimasi boarding `15:05`. Interior langit-langit membran putih dan meja kayu cocok dengan **Blue Sky Premier Lounge** (`BlueSky`).
+The flight departure board inside the lounge shows Terminal 1B at Soekarno-Hatta International Airport (`CGK`). The only delayed flight listed is `SJ580` to Makassar (`UPG`) with an estimated boarding time of `15:05`. Comparing the white membrane ceiling and wooden tables identifies **Blue Sky Premier Lounge** (`BlueSky`).
 
-### Penyelesaian
+### Solution
 
-Inspeksi metadata dengan `exiftool chill.jpeg` menghasilkan `Date/Time Original` `2026:07:11` (`07/11/2026`). Susun seluruh komponen sesuai format flag tanpa spasi.
+Inspect EXIF metadata with `exiftool chill.jpeg` to extract `Date/Time Original` (`2026:07:11`, formatted `07/11/2026`), then assemble all fields without spaces.
 
 **Flag:** `FORESTY26{CGK_UPG_07/11/2026_15:05_1B_BlueSky_SJ580}`

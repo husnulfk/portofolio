@@ -1,9 +1,9 @@
 ---
-title: "Foresty Mini CTF — Forensics (4 Challenges)"
+title: "Foresty Mini CTF: Forensics (4 Challenges)"
 event: "Foresty Mini CTF"
 category: "Forensics"
 date: 2026-12-11
-summary: "PNG RGB LSB extraction, Wireshark HTTP object export, Base100 emoji decoding, dan carving MP4 tersembunyi."
+summary: "PNG RGB LSB extraction, Wireshark HTTP object export, Base100 emoji decoding, and concatenated MP4 carving."
 draft: false
 ---
 
@@ -13,11 +13,11 @@ draft: false
 
 ### Analysis
 
-Pengecekan metadata dengan `exiftool sunset.png` dan inspeksi struktur chunk PNG menampilkan teks jebakan `FORESTY26{th1s_1s_n0t_th3_fl4g_n0t_s0_b34ut1ful_l1k3_th1s_ph0t0}` pada `tEXt` chunk (`Comment`). `binwalk` dan pengecekan byte setelah penanda `IEND` tidak menemukan data tambahan. Pemindaian `zsteg sunset.png` terhenti karena `SystemStackError: stack level too deep` akibat resolusi besar (`2296x4080`), sehingga ekstraksi bit *Least Significant Bit* (LSB) dilakukan manual.
+Checking metadata with `exiftool sunset.png` and inspecting PNG chunks reveals a decoy string `FORESTY26{th1s_1s_n0t_th3_fl4g_n0t_s0_b34ut1ful_l1k3_th1s_ph0t0}` inside a `tEXt` (`Comment`) chunk. `binwalk` and trailing-byte checks after `IEND` show no appended data. Running `zsteg sunset.png` crashes with `SystemStackError: stack level too deep` due to the high image resolution (`2296x4080`), requiring manual Least Significant Bit (LSB) extraction.
 
-### Penyelesaian
+### Solution
 
-Ekstrak bit paling kanan (`c & 1`) dari tiga channel RGB pada 2.000 piksel pertama:
+Read the least significant bit (`c & 1`) across the RGB channels of the first 2,000 pixels and pack every 8 bits into bytes:
 
 ```python
 from PIL import Image
@@ -39,11 +39,11 @@ print(data[:200])
 
 ### Analysis
 
-Filter `http` di Wireshark menampilkan dua permintaan GET dari `127.0.0.1` ke `localhost:5478`: `GET /` dan `GET /curhatan.pdf`. Permintaan kedua mengembalikan `curhatan.pdf` berukuran 105.937 byte (`HTTP/1.0 200 OK`).
+Filtering `http` traffic in Wireshark shows two GET requests from `127.0.0.1` to `localhost:5478`: `GET /` and `GET /curhatan.pdf`. The second request returns `curhatan.pdf` (105,937 bytes, `HTTP/1.0 200 OK`).
 
-### Penyelesaian
+### Solution
 
-Ekstrak file lewat `File > Export Objects > HTTP...` di Wireshark, simpan `curhatan.pdf`, lalu baca teks berukuran 1 pt tersembunyi di sudut kiri bawah halaman menggunakan `pdftotext curhatan.pdf -` atau `Ctrl + A` lalu salin ke editor teks.
+Export `curhatan.pdf` via `File > Export Objects > HTTP...` in Wireshark. The PDF hides 1pt text in the bottom-left corner. Extract it with `pdftotext curhatan.pdf -` or select all (`Ctrl + A`) and paste into a plain text editor.
 
 **Flag:** `FORESTY26{b4s1c_n3tw0rk_f0r3ns1c_1sn't_h4rd_1sn't_1t}`
 
@@ -55,9 +55,9 @@ Ekstrak file lewat `File > Export Objects > HTTP...` di Wireshark, simpan `curha
 
 ### Analysis
 
-Deretan karakter emoji tanpa spasi pada deskripsi soal dikodekan dengan skema **Base100**, di mana tiap emoji memetakan satu byte ASCII dengan menggeser code point Unicode sejauh `0x1F3F7`.
+The contiguous emoji sequence in the prompt uses **Base100** encoding, mapping each ASCII byte to a Unicode code point shifted by `0x1F3F7`.
 
-### Penyelesaian
+### Solution
 
 ```python
 s = "🐽👆👉🐼👊👋👐🐩🐭👲👫👟🐪👩🐪👖👘👩🐪👖🐸👖👃🐧👋👖👦🐽👖👊👫🐪🐾🐫👥🐧👞👩👘👧👟👰👴"
@@ -75,16 +75,16 @@ print(result)
 
 ### Analysis
 
-Pemutar media berhenti setelah box `moov` video pertama berakhir. Pemeriksaan dengan `binwalk rawr.mp4` dan `grep -abo "ftypisom" rawr.mp4` menemukan header MP4 kedua sepanjang 5.900.685 byte menempel mulai offset byte `25.791.665`.
+Media players stop at the end of the first `moov` atom. Inspecting signatures with `binwalk rawr.mp4` and `grep -abo "ftypisom" rawr.mp4` exposes a second 5,900,685-byte MP4 stream appended at byte offset `25,791,665`.
 
-### Penyelesaian
+### Solution
 
-Potong file mulai offset tersebut untuk mengekstrak video kedua:
+Carve the appended MP4 starting at offset `25791666`:
 
 ```bash
 tail -c +25791666 rawr.mp4 > hidden.mp4
 ```
 
-Putar `hidden.mp4` untuk melihat teks flag di sisi kanan layar pada detik ke-5 hingga detik ke-6.
+Play `hidden.mp4` to read the flag overlaid on the right side of the frame between seconds 5 and 6.
 
 **Flag:** `FORESTY26{k0k0p4n_k3k0mp4k4n}`

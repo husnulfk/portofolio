@@ -1,9 +1,9 @@
 ---
-title: "Foresty Mini CTF — Misc (3 Challenges)"
+title: "Foresty Mini CTF: Misc (3 Challenges)"
 event: "Foresty Mini CTF"
 category: "Misc"
 date: 2026-12-08
-summary: "Inspeksi zip bomb 26 GB tanpa ekstraksi penuh, reverse audio MP3, dan Phase Cancellation (OOPS) di FL Studio."
+summary: "Inspecting a 26 GB zip bomb without full extraction, reversed MP3 audio, and Out Of Phase Stereo (OOPS) audio null testing."
 draft: false
 ---
 
@@ -13,18 +13,18 @@ draft: false
 
 ### Analysis
 
-Peringatan soal mengarah ke jebakan *zip bomb*. `unzip -l chall.zip | head -n 20` menampilkan 5.000 file (`data/chunk_00000.bin` hingga `data/chunk_04999.bin`) dengan total ukuran ekstraksi sekitar 26 GB. Sebanyak 4.999 file berukuran identik `5.242.880` byte.
+Listing entries with `unzip -l chall.zip | head -n 20` shows 5,000 files (`data/chunk_00000.bin` through `data/chunk_04999.bin`) expanding to roughly 26 GB. Out of 5,000 files, 4,999 share an identical dummy size of `5,242,880` bytes.
 
-### Penyelesaian
+### Solution
 
-Filter file anomali tanpa mengekstrak seluruh arsip, lalu baca langsung ke stdout:
+Filter out the identical dummy entries without extracting the archive, then stream the single anomalous file directly to stdout:
 
 ```bash
 unzip -l chall.zip | grep -v "5242880"
 unzip -p chall.zip data/chunk_00912.bin
 ```
 
-File `data/chunk_00912.bin` (36 byte) mencetak flag.
+`data/chunk_00912.bin` (36 bytes) prints the flag.
 
 **Flag:** `FORESTY26{h00_t3rny4t4_1n1_z1p_b0mb}`
 
@@ -36,11 +36,11 @@ File `data/chunk_00912.bin` (36 byte) mencetak flag.
 
 ### Analysis
 
-Rekaman suara pada `chall.mp3` dibalik secara kronologis (*reversed*).
+Playing `chall.mp3` produces backwards speech because the audio track is chronologically reversed.
 
-### Penyelesaian
+### Solution
 
-Balik arah pemutaran audio menggunakan tool reverse audio lalu putar hasil konversi untuk mendengarkan pembacaan flag.
+Reverse `chall.mp3` and play the exported clip to hear the spoken flag clearly.
 
 **Flag:** `FORESTY26{iniflaggampang}`
 
@@ -52,10 +52,10 @@ Balik arah pemutaran audio menggunakan tool reverse audio lalu putar hasil konve
 
 ### Analysis
 
-Narasi dua ruangan di kiri-kanan mengarah pada teknik **Phase Cancellation** atau *Out Of Phase Stereo* (OOPS). Bising latar identik pada channel Left (`L`) dan Right (`R`), sementara pesan rahasia ada pada selisih kedua channel (`L - R`).
+The prompt hints at **Phase Cancellation** / Out Of Phase Stereo (OOPS). Identical background noise sits on both Left (`L`) and Right (`R`) channels while the hidden voice track lives in the stereo difference (`L - R`).
 
-### Penyelesaian
+### Solution
 
-Masukkan `dibalik_pintu.wav` ke Mixer FL Studio, pasang `Fruity Stereo Shaper` dengan preset `Presets > Mixing > Side` untuk melakukan *null test* yang membatalkan gelombang identik, lalu tambahkan `FabFilter Pro-L 2` dan naikkan gain. Suara TTS berbahasa Indonesia pada detik `00:05–00:47` membacakan flag.
+Load `dibalik_pintu.wav` into FL Studio Mixer, add `Fruity Stereo Shaper` with `Presets > Mixing > Side` to cancel identical mono noise, and boost gain with `FabFilter Pro-L 2`. A clear Indonesian TTS voice reads the flag from `00:05` to `00:47`.
 
 **Flag:** `FORESTY26{ini_real_dibalik_pintu_lab_foresty_tult_lantai_5_ruangan_16}`
