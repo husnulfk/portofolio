@@ -1,0 +1,125 @@
+---
+interface Props {
+  images: string[];
+  title: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { images, title, eager = false, class: className = '' } = Astro.props;
+const hasMultiple = images.length > 1;
+---
+
+<div
+  class:list={['project-preview-root', className]}
+  data-flow-preview={hasMultiple ? 'true' : undefined}
+  data-slide-count={images.length}
+>
+  <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
+    {
+      images.map((src, idx) => (
+        <img
+          src={src}
+          alt={hasMultiple ? `${title} preview ${idx + 1} of ${images.length}` : `${title} preview`}
+          loading={idx === 0 ? (eager ? 'eager' : 'lazy') : 'eager'}
+          fetchpriority={idx === 0 && eager ? 'high' : 'low'}
+          decoding="async"
+          data-flow-slide={idx}
+          class:list={[
+            'absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 ease-out',
+            idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
+          ]}
+        />
+      ))
+    }
+  </div>
+
+  {
+    hasMultiple && (
+      <div
+        class="mt-2 flex items-center gap-1.5 px-0.5"
+        aria-hidden="true"
+        data-flow-indicators
+      >
+        {images.map((_, idx) => (
+          <span
+            data-flow-dot={idx}
+            class:list={[
+              'h-[2.5px] flex-1 rounded-full transition-colors duration-300',
+              idx === 0 ? 'bg-accent' : 'bg-border-strong/80',
+            ]}
+          />
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INTERVAL_MS = 1800;
+
+  if (!prefersReducedMotion) {
+    const roots = document.querySelectorAll<HTMLElement>('[data-flow-preview="true"]');
+
+    roots.forEach((root) => {
+      const slides = Array.from(root.querySelectorAll<HTMLImageElement>('[data-flow-slide]'));
+      const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-flow-dot]'));
+      if (slides.length < 2) return;
+
+      let current = 0;
+      let timer: number | null = null;
+
+      const setSlide = (nextIdx: number) => {
+        if (nextIdx === current) return;
+        slides.forEach((img, idx) => {
+          const active = idx === nextIdx;
+          img.classList.toggle('opacity-100', active);
+          img.classList.toggle('z-10', active);
+          img.classList.toggle('opacity-0', !active);
+          img.classList.toggle('z-0', !active);
+        });
+        dots.forEach((dot, idx) => {
+          const active = idx === nextIdx;
+          dot.classList.toggle('bg-accent', active);
+          dot.classList.toggle('bg-border-strong/80', !active);
+        });
+        current = nextIdx;
+      };
+
+      const start = () => {
+        if (timer !== null) return;
+        timer = window.setInterval(() => {
+          setSlide((current + 1) % slides.length);
+        }, INTERVAL_MS);
+      };
+
+      const stop = () => {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      const triggerEl = root.closest<HTMLElement>('.bento-card') ?? root;
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                start();
+              } else {
+                stop();
+              }
+            });
+          },
+          { threshold: 0.25 }
+        );
+        observer.observe(triggerEl);
+      } else {
+        start();
+      }
+    });
+  }
+</script>

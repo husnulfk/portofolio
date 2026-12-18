@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectPreview from '../../components/ProjectPreview.astro';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
@@ -66,16 +67,51 @@ const categories = ['all', ...new Set(mainProjects.map((p) => p.data.category))]
                   {project.data.summary}
                 </p>
 
-                {project.data.coverImage && (
-                  <div class="mt-4 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
-                    <img
-                      src={project.data.coverImage}
-                      alt={`${project.data.title} preview`}
-                      loading="lazy"
-                      decoding="async"
-                      class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    />
-                  </div>
+                {project.data.previewImages && project.data.previewImages.length > 0 ? (
+                  <ProjectPreview
+                    images={project.data.previewImages}
+                    title={project.data.title}
+                    class="mt-4"
+                  />
+                ) : project.data.coverImage ? (
+                  <ProjectPreview
+                    images={[project.data.coverImage]}
+                    title={project.data.title}
+                    class="mt-4"
+                  />
+                ) : (
+                  project.data.previewLines &&
+                  project.data.previewLines.length > 0 && (
+                    <div class="terminal-idle mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface-inset p-3.5 font-mono text-xs leading-relaxed text-ink-secondary">
+                      <div class="mb-2.5 flex items-center justify-between" aria-hidden="true">
+                        <div class="flex items-center gap-1.5">
+                          <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                          <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                          <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                        </div>
+                        <span class="flex items-center gap-1.5 text-[10px] tracking-wider text-ink-muted">
+                          <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
+                          <span>RDONLY</span>
+                        </span>
+                      </div>
+                      {project.data.previewLines.slice(0, 4).map((line, lineIdx) => (
+                        <p
+                          class:list={[
+                            'truncate rounded px-1.5 py-0.5',
+                            line.startsWith('$')
+                              ? 'mb-1 text-ink-primary'
+                              : 'terminal-row-idle text-ink-secondary',
+                          ]}
+                          style={!line.startsWith('$') ? `--row-i: ${lineIdx - 1};` : undefined}
+                        >
+                          {line}
+                          {line.startsWith('$') && (
+                            <span class="terminal-cursor ml-1 inline-block h-3 w-1.5 bg-accent align-middle" aria-hidden="true"></span>
+                          )}
+                        </p>
+                      ))}
+                    </div>
+                  )
                 )}
               </div>
 

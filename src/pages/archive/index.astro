@@ -31,13 +31,13 @@ const archivedItems = (
           >
             <div>
               {item.data.coverImage && (
-                <div class="mb-4 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
+                <div class="preview-frame-idle mb-4 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
                   <img
                     src={item.data.coverImage}
                     alt={`${item.data.title} preview`}
                     loading="lazy"
                     decoding="async"
-                    class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    class="preview-img-idle aspect-video w-full object-cover object-top"
                   />
                 </div>
               )}
