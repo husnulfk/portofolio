@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MobileMockupPreview from '../../components/MobileMockupPreview.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -93,7 +94,7 @@ const hasUiuxShowcase = Boolean(
       }
     </header>
 
-    {/* 1. Atas (Hero): Editorial Mockup */}
+    {/* 1. Atas (Hero): Editorial Mockup or Clean Multi-Screen Hero */}
     {
       project.data.editorialHeroImage ? (
         <section aria-label="Editorial hero mockup" class="mt-8">
@@ -106,6 +107,17 @@ const hasUiuxShowcase = Boolean(
               class="block w-full object-cover"
             />
           </div>
+        </section>
+      ) : project.data.category === 'uiux' &&
+        project.data.previewImages &&
+        project.data.previewImages.length > 0 ? (
+        <section aria-label="Prototype hero showcase" class="mt-8">
+          <MobileMockupPreview
+            images={project.data.previewImages}
+            title={project.data.title}
+            eager={true}
+            class="rounded-2xl"
+          />
         </section>
       ) : (
         project.data.coverImage && (
@@ -127,7 +139,7 @@ const hasUiuxShowcase = Boolean(
           <div class="mb-6">
             <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Screen Breakdown</p>
             <h2 class="mt-1.5 text-xl font-medium tracking-tight text-ink-primary">
-              End-to-End Neighborhood Flow
+              Key User Flow
             </h2>
           </div>
 
