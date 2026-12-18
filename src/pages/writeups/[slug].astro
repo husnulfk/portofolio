@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const writeups = await getCollection('writeups', ({ data }) => !data.draft);
+  return writeups.map((writeup) => ({
+    params: { slug: writeup.id },
+    props: { writeup },
+  }));
+}
+
+const { writeup } = Astro.props;
+const { Content } = await render(writeup);
+const formattedDate = writeup.data.date.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={writeup.data.title} description={writeup.data.summary ?? writeup.data.title}>
+  <article class="mx-auto max-w-3xl">
+    <a
+      href="/writeups"
+      class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+    >
+      <span aria-hidden="true">←</span>
+      <span>Back to Write-ups</span>
+    </a>
+
+    <header class="mt-4 border-b border-border-subtle pb-8">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+        <span class="rounded bg-surface px-2 py-0.5 text-accent">{writeup.data.category}</span>
+        {writeup.data.event && (
+          <>
+            <span>·</span>
+            <span>{writeup.data.event}</span>
+          </>
+        )}
+        <span>·</span>
+        <time datetime={writeup.data.date.toISOString()}>{formattedDate}</time>
+      </div>
+
+      <h1 class="mt-3 font-serif text-3xl tracking-tight text-ink-primary sm:text-4xl">
+        {writeup.data.title}
+      </h1>
+      {
+        writeup.data.summary && (
+          <p class="mt-2.5 text-base leading-relaxed text-ink-secondary">
+            {writeup.data.summary}
+          </p>
+        )
+      }
+    </header>
+
+    <div class="article-prose mt-8">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const activeLinks = site.links.filter((link) => Boolean(link.href));
+---
+
+<BaseLayout title="About" description={`About ${site.name} — ${site.degree}`}>
+  <div class="mx-auto max-w-2xl">
+    <h1 class="font-serif text-3xl tracking-tight text-ink-primary sm:text-4xl">About</h1>
+
+    <div class="mt-6 space-y-4 text-base leading-relaxed text-ink-secondary">
+      <p>
+        I am <span class="text-ink-primary">{site.name}</span>, an Information Technology student at
+        Telkom University (class of 2026).
+      </p>
+      <p>
+        This site is a personal archive to document projects I build along the way — from web
+        applications and small command-line utilities to CTF challenge notes.
+      </p>
+    </div>
+
+    <section class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="bento-card p-5">
+        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Education</p>
+        <p class="mt-2 text-sm font-medium text-ink-primary">Telkom University</p>
+        <p class="mt-0.5 text-sm text-ink-secondary">Information Technology · 2026</p>
+      </div>
+
+      <div class="bento-card p-5">
+        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Location</p>
+        <p class="mt-2 text-sm font-medium text-ink-primary">{site.location}</p>
+        <p class="mt-0.5 text-sm text-ink-secondary">WIB (UTC+7)</p>
+      </div>
+    </section>
+
+    {
+      activeLinks.length > 0 && (
+        <section class="mt-10 border-t border-border-subtle pt-8">
+          <h2 class="text-base font-medium text-ink-primary">Links</h2>
+          <div class="mt-4 flex flex-wrap gap-2">
+            {activeLinks.map((link) => (
+              <a
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>

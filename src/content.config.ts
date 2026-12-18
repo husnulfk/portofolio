@@ -1,0 +1,34 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    category: z.enum(['web', 'cli', 'systems', 'uiux', 'other']).default('web'),
+    status: z.enum(['featured', 'published', 'archive']).default('published'),
+    bentoSpan: z.enum(['large', 'wide', 'compact']).default('compact'),
+    year: z.string(),
+    stack: z.array(z.string()).default([]),
+    repoUrl: z.string().url().optional(),
+    demoUrl: z.string().url().optional(),
+    coverImage: z.string().optional(),
+    order: z.number().default(100),
+    draft: z.boolean().default(false),
+  }),
+});
+
+const writeups = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/writeups' }),
+  schema: z.object({
+    title: z.string(),
+    event: z.string().optional(),
+    category: z.enum(['Web', 'Forensics', 'Crypto', 'Pwn', 'Reverse', 'Misc']),
+    date: z.coerce.date(),
+    summary: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, writeups };

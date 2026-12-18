@@ -1,0 +1,243 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const featuredProjects = allProjects.filter((p) => p.data.status === 'featured');
+const displayProjects = featuredProjects.length > 0 ? featuredProjects.slice(0, 3) : allProjects.slice(0, 3);
+
+const recentWriteups = (await getCollection('writeups', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const activeLinks = site.links.filter((link) => Boolean(link.href));
+
+const spanClass = (span: 'large' | 'wide' | 'compact', index: number) => {
+  if (span === 'large' || (span === 'compact' && index === 0 && displayProjects.length >= 2)) {
+    return 'md:col-span-6 md:row-span-2';
+  }
+  if (span === 'wide' || (span === 'compact' && index === 1)) {
+    return 'md:col-span-6';
+  }
+  return 'md:col-span-3';
+};
+---
+
+<BaseLayout>
+  <!-- Compact left-aligned intro strip (no heavy marketing hero) -->
+  <section class="mb-8 sm:mb-10">
+    <h1 class="font-serif text-2xl leading-snug tracking-tight text-ink-primary sm:text-4xl sm:leading-tight">
+      <span>{site.name}</span>
+      <span class="text-ink-secondary"> — {site.affiliation}</span>
+    </h1>
+    <p class="mt-2.5 max-w-2xl text-base leading-relaxed text-ink-secondary">
+      {site.tagline}
+    </p>
+  </section>
+
+  <!-- Asymmetric Matte Charcoal Bento Grid -->
+  <section aria-label="Selected work and notes" class="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
+    {
+      displayProjects.length > 0 ? (
+        displayProjects.map((project, index) => (
+          <a
+            href={`/projects/${project.id}`}
+            class:list={[
+              'bento-card group flex flex-col justify-between p-5 sm:p-6',
+              spanClass(project.data.bentoSpan, index),
+            ]}
+          >
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+                    {project.data.title}
+                  </h2>
+                  <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
+                    {project.data.summary}
+                  </p>
+                </div>
+                <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
+              </div>
+
+              {project.data.coverImage && (
+                <div class="mt-5 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
+                  <img
+                    src={project.data.coverImage}
+                    alt={`${project.data.title} preview`}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {project.data.stack.length > 0 && (
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                {project.data.stack.slice(0, 4).map((tech) => (
+                  <span class="rounded-md border border-border-subtle bg-surface-inset px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            )}
+          </a>
+        ))
+      ) : (
+        <>
+          <!-- Empty Slot 01 (Large Left) -->
+          <div class="bento-card flex min-h-[260px] flex-col justify-between p-5 sm:p-6 md:col-span-6 md:row-span-2 md:min-h-[380px]">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Slot 01 · Featured</span>
+                <span class="h-1.5 w-1.5 rounded-full bg-accent/80" aria-hidden="true"></span>
+              </div>
+              <h2 class="mt-3 text-lg font-medium tracking-tight text-ink-primary">
+                Project archive ready
+              </h2>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                Primary space reserved for upcoming featured work.
+              </p>
+            </div>
+
+            <div class="mt-6 rounded-xl border border-dashed border-border-strong/70 bg-surface-inset p-4 font-mono text-xs text-ink-muted">
+              <div class="flex items-center gap-1.5 pb-3">
+                <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+                <span class="h-2 w-2 rounded-full bg-border-strong"></span>
+              </div>
+              <p class="text-ink-secondary">$ ls src/content/projects/</p>
+              <p class="mt-1 text-ink-muted">(empty — waiting for first entry)</p>
+            </div>
+          </div>
+
+          <!-- Empty Slot 02 (Top-Right Wide) -->
+          <div class="bento-card flex min-h-[168px] flex-col justify-between p-5 sm:p-6 md:col-span-6">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Slot 02</span>
+              <h2 class="mt-2.5 text-base font-medium tracking-tight text-ink-primary">
+                Web & application work
+              </h2>
+              <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
+                Reserved for web applications and full-stack case studies.
+              </p>
+            </div>
+            <div class="mt-4">
+              <a
+                href="/projects"
+                class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+              >
+                <span>Open projects directory</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Empty Slot 03 (Bottom-Middle Compact) -->
+          <div class="bento-card flex min-h-[168px] flex-col justify-between p-5 sm:p-6 md:col-span-3">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-wider text-ink-muted">Slot 03</span>
+              <h2 class="mt-2.5 text-base font-medium tracking-tight text-ink-primary">
+                Experiments
+              </h2>
+              <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
+                Small tools and coursework builds.
+              </p>
+            </div>
+          </div>
+        </>
+      )
+    }
+
+    <!-- CTF Write-ups Bento Card (Always Bottom-Right) -->
+    <div
+      class:list={[
+        'bento-card flex flex-col justify-between p-5 sm:p-6',
+        displayProjects.length === 1
+          ? 'md:col-span-6'
+          : displayProjects.length === 2
+            ? 'md:col-span-6'
+            : 'md:col-span-3',
+      ]}
+    >
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-medium tracking-tight text-ink-primary">CTF Write-ups</h2>
+          <a
+            href="/writeups"
+            aria-label="View all CTF write-ups"
+            class="inline-flex min-h-[44px] min-w-[44px] items-center justify-end font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary"
+          >
+            All →
+          </a>
+        </div>
+        <p class="text-sm text-ink-secondary">Challenge notes & walkthroughs</p>
+
+        {
+          recentWriteups.length > 0 ? (
+            <ul class="mt-4 divide-y divide-border-subtle">
+              {recentWriteups.map((item) => (
+                <li>
+                  <a
+                    href={`/writeups/${item.id}`}
+                    class="flex min-h-[44px] items-center gap-2.5 py-2.5 text-sm text-ink-primary transition-colors hover:text-accent"
+                  >
+                    <span class="shrink-0 rounded bg-surface-inset px-1.5 py-0.5 font-mono text-[11px] text-accent">
+                      {item.data.category}
+                    </span>
+                    <span class="truncate">{item.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-5 rounded-xl border border-dashed border-border-strong/70 bg-surface-inset px-3.5 py-3 font-mono text-xs text-ink-muted">
+              No write-ups published yet.
+            </p>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Compact Contact Section (Mobile IG-bio friendly) -->
+  <section id="contact" class="mt-14 border-t border-border-subtle pt-10 sm:mt-16">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 class="text-base font-medium tracking-tight text-ink-primary">Contact</h2>
+        <p class="mt-1 text-sm text-ink-secondary">
+          {site.location} · Open to discussions, collaboration, and learning opportunities.
+        </p>
+      </div>
+
+      {
+        activeLinks.length > 0 ? (
+          <div class="flex flex-wrap gap-2">
+            {activeLinks.map((link) => (
+              <a
+                href={link.href}
+                target={link.href.startsWith('http') ? '_blank' : undefined}
+                rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <a
+            href="/about"
+            class="inline-flex min-h-[44px] w-fit items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
+          >
+            About Husnul →
+          </a>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>

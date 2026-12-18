@@ -1,0 +1,113 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const categories = ['All', ...new Set(writeups.map((w) => w.data.category))];
+
+const formatDate = (date: Date) =>
+  date.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="Write-ups" description="CTF challenge notes and technical write-ups by Husnul Fikri.">
+  <section class="mb-8">
+    <h1 class="font-serif text-3xl tracking-tight text-ink-primary sm:text-4xl">CTF Write-ups</h1>
+    <p class="mt-2 max-w-2xl text-base text-ink-secondary">
+      Challenge notes, walkthroughs, and takeaways from practice and competitions.
+    </p>
+  </section>
+
+  {
+    writeups.length > 0 ? (
+      <>
+        {categories.length > 2 && (
+          <div
+            role="group"
+            aria-label="Filter write-ups by category"
+            class="mb-6 flex flex-wrap gap-2"
+          >
+            {categories.map((cat) => (
+              <button
+                type="button"
+                data-filter={cat}
+                class:list={[
+                  'writeup-filter-btn inline-flex min-h-[44px] items-center rounded-xl border px-3.5 font-mono text-xs transition-colors',
+                  cat === 'All'
+                    ? 'border-accent/60 bg-surface text-ink-primary'
+                    : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+                ]}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <ul class="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+          {writeups.map((item) => (
+            <li data-category={item.data.category} class="writeup-row">
+              <a
+                href={`/writeups/${item.id}`}
+                class="flex min-h-[60px] flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-surface-hover sm:flex-row sm:items-center sm:gap-4"
+              >
+                <div class="flex min-w-0 items-center gap-3">
+                  <span class="shrink-0 rounded bg-surface-inset px-2 py-0.5 font-mono text-xs text-accent">
+                    {item.data.category}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium text-ink-primary">{item.data.title}</p>
+                    {item.data.event && (
+                      <p class="truncate text-xs text-ink-muted">{item.data.event}</p>
+                    )}
+                  </div>
+                </div>
+                <time
+                  datetime={item.data.date.toISOString()}
+                  class="shrink-0 font-mono text-xs text-ink-muted"
+                >
+                  {formatDate(item.data.date)}
+                </time>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    ) : (
+      <div class="bento-card p-6 sm:p-8">
+        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Empty index</p>
+        <h2 class="mt-2 text-lg font-medium text-ink-primary">No CTF write-ups published yet</h2>
+        <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
+          Notes for Web, Forensics, Crypto, and other CTF challenges will appear here once added.
+        </p>
+      </div>
+    )
+  }
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.writeup-filter-btn');
+  const rows = document.querySelectorAll<HTMLElement>('.writeup-row');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.dataset.filter ?? 'All';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-accent/60', active);
+        b.classList.toggle('bg-surface', active);
+        b.classList.toggle('text-ink-primary', active);
+        b.classList.toggle('border-border-subtle', !active);
+        b.classList.toggle('bg-canvas', !active);
+        b.classList.toggle('text-ink-secondary', !active);
+      });
+
+      rows.forEach((row) => {
+        const match = selected === 'All' || row.dataset.category === selected;
+        row.classList.toggle('hidden', !match);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+const activeLinks = site.links.filter((link) => Boolean(link.href));
+---
+
+<footer class="border-t border-border-subtle/80">
+  <div class="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <p>© {year} {site.name} · {site.degree}</p>
+    {
+      activeLinks.length > 0 && (
+        <div class="flex flex-wrap items-center gap-4">
+          {activeLinks.map((link) => (
+            <a
+              href={link.href}
+              target={link.href.startsWith('http') ? '_blank' : undefined}
+              rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              class="inline-flex min-h-[44px] items-center text-ink-secondary transition-colors hover:text-ink-primary"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</footer>

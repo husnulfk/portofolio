@@ -1,0 +1,146 @@
+---
+import { site } from '../data/site';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { label: 'Projects', href: '/projects' },
+  { label: 'Write-ups', href: '/writeups' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/#contact' },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/#contact') return false;
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+---
+
+<header class="sticky top-0 z-40 border-b border-border-subtle/80 bg-canvas/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-6 lg:px-8">
+    <a
+      href="/"
+      class="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium tracking-tight text-ink-primary transition-colors hover:text-white"
+    >
+      <span>{site.name}</span>
+      <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav aria-label="Primary" class="hidden items-center gap-1 sm:flex">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm transition-colors',
+              isActive(item.href)
+                ? 'font-medium text-ink-primary'
+                : 'text-ink-secondary hover:text-ink-primary',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <!-- Mobile menu button (44px+ touch target for IG in-app browser) -->
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="mobile-nav-panel"
+      aria-label="Toggle navigation menu"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-primary transition-colors hover:border-border-strong sm:hidden"
+    >
+      <svg
+        id="icon-menu-open"
+        class="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16M4 17h16" />
+      </svg>
+      <svg
+        id="icon-menu-close"
+        class="hidden h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile navigation drawer -->
+  <nav
+    id="mobile-nav-panel"
+    aria-label="Mobile navigation"
+    class="hidden border-t border-border-subtle bg-canvas px-5 py-3 sm:hidden"
+  >
+    <div class="flex flex-col gap-1">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'flex min-h-[48px] items-center rounded-xl px-3.5 text-base transition-colors',
+              isActive(item.href)
+                ? 'bg-surface font-medium text-ink-primary'
+                : 'text-ink-secondary hover:bg-surface hover:text-ink-primary',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const panel = document.getElementById('mobile-nav-panel');
+  const iconOpen = document.getElementById('icon-menu-open');
+  const iconClose = document.getElementById('icon-menu-close');
+
+  if (toggleBtn && panel && iconOpen && iconClose) {
+    const closeMenu = () => {
+      panel.classList.add('hidden');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      if (expanded) {
+        closeMenu();
+      } else {
+        panel.classList.remove('hidden');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+        toggleBtn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    panel.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMenu();
+    });
+  }
+</script>
