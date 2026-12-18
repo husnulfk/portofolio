@@ -1,0 +1,50 @@
+---
+interface Props {
+  images: string[];
+  title: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { images, title, eager = false, class: className = '' } = Astro.props;
+const screens = images.slice(0, 3);
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden rounded-xl border border-border-subtle bg-surface-inset',
+    className,
+  ]}
+>
+  <div
+    class="pointer-events-none absolute inset-0"
+    style="background: radial-gradient(75% 75% at 50% 100%, rgba(18, 84, 53, 0.24), transparent 72%);"
+    aria-hidden="true"
+  ></div>
+
+  <div class="relative flex aspect-video w-full items-end justify-center gap-2.5 px-4 pt-5 sm:gap-3.5 sm:px-6 sm:pt-6">
+    {
+      screens.map((src, idx) => {
+        const isCenter = screens.length === 3 && idx === 1;
+        return (
+          <div
+            class:list={[
+              'w-[30%] max-w-[146px] shrink-0 overflow-hidden rounded-t-[1.1rem] border border-b-0 border-border-strong/90 bg-canvas p-1 pb-0 shadow-lg transition-transform duration-300 ease-out motion-reduce:transition-none',
+              isCenter
+                ? 'z-10 -translate-y-1.5 group-hover:-translate-y-2.5'
+                : 'translate-y-2 opacity-90 group-hover:translate-y-1',
+            ]}
+          >
+            <img
+              src={src}
+              alt={`${title} screen ${idx + 1}`}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              class="block w-full rounded-t-[0.8rem] object-cover object-top"
+            />
+          </div>
+        );
+      })
+    }
+  </div>
+</div>

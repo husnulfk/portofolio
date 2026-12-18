@@ -13,9 +13,22 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     repoUrl: z.string().url().optional(),
     demoUrl: z.string().url().optional(),
+    prototypeUrl: z.string().url().optional(),
+    figmaEmbedUrl: z.string().url().optional(),
     coverImage: z.string().optional(),
+    editorialHeroImage: z.string().optional(),
     previewImages: z.array(z.string()).optional(),
     previewLines: z.array(z.string()).optional(),
+    screenFlows: z
+      .array(
+        z.object({
+          step: z.string(),
+          title: z.string(),
+          description: z.string(),
+          image: z.string(),
+        })
+      )
+      .optional(),
     order: z.number().default(100),
     draft: z.boolean().default(false),
   }),

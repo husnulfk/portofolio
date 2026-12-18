@@ -5,6 +5,7 @@ export interface SocialLink {
 
 export const site = {
   name: "Husnul Fikri",
+  avatar: "/images/avatar.jpg",
   affiliation: "IT student at Telkom University '26.",
   tagline: "Web apps, CLI tools, UI/UX work, and CTF write-ups.",
   description:

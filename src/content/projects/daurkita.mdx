@@ -1,0 +1,46 @@
+---
+title: "DaurKita"
+summary: "Mobile-first neighborhood recycling prototype connecting households, RT/RW coordinators, and local waste banks."
+category: "uiux"
+status: "featured"
+bentoSpan: "wide"
+year: "2026"
+stack: ["Figma", "Mobile-First UI", "3-Role Flow", "15 Screens"]
+prototypeUrl: "https://www.figma.com/design/KJrm0Eh1zkRHcuGsDm0tiQ/Untitled?node-id=1399-2&t=Jm8AUmpRjpRlNH58-1"
+figmaEmbedUrl: "https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fdesign%2FKJrm0Eh1zkRHcuGsDm0tiQ%2FUntitled%3Fnode-id%3D1399-2%26t%3DJm8AUmpRjpRlNH58-1"
+editorialHeroImage: "/images/projects/daurkita/hero-editorial.png"
+previewImages:
+  - "/images/projects/daurkita/s05-household-home.png"
+  - "/images/projects/daurkita/s06-register-round.png"
+  - "/images/projects/daurkita/s09-coordinator-dashboard.png"
+screenFlows:
+  - step: "01"
+    title: "Household Home"
+    description: "Shows the next RW 04 collection date, pickup point, cutoff time, partner waste bank, and a one-tap calendar reminder."
+    image: "/images/projects/daurkita/s05-household-home.png"
+  - step: "02"
+    title: "Register Recyclables"
+    description: "Inline sorting rule above upfront per-kg rates and rough weight presets so residents can register without a home scale."
+    image: "/images/projects/daurkita/s06-register-round.png"
+  - step: "03"
+    title: "Coordinator Dashboard"
+    description: "Gives the RT/RW coordinator a shareable invite code, pooled weight summary, active household count, and round creation."
+    image: "/images/projects/daurkita/s09-coordinator-dashboard.png"
+  - step: "04"
+    title: "Partner Weighing"
+    description: "Records actual weight per household at pickup and calculates value automatically before saving to household history."
+    image: "/images/projects/daurkita/s14-record-weighing.png"
+order: 4
+draft: false
+---
+
+## Context
+
+DaurKita is a mobile-first web prototype created for **STACK 2026 (GDGoC ITB)** under Case 2: Stronger Communities and Everyday Services. Instead of fragmented solo trips to a waste bank, an RT/RW coordinator pools household recyclables into one scheduled collection round.
+
+## Key Design Decisions
+
+- **Zero-install browser flow:** Opens directly from a shared neighborhood chat link so residents do not need to download a native app.
+- **Weight presets over manual guesses:** Quick bands (`< 2 kg`, `2–5 kg`, `> 5 kg`, `Not sure`) lower friction for households without a scale at home.
+- **Upfront sorting and pricing:** Partner rates per kg and a one-line sorting rule sit directly on the registration screen.
+- **Per-household weighing ledger:** The recycling partner enters actual weight per household at pickup, computing `weight × rate` automatically to avoid manual payout disputes.

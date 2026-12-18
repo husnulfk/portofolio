@@ -12,10 +12,15 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const hasUiuxShowcase = Boolean(
+  project.data.editorialHeroImage ||
+    (project.data.screenFlows && project.data.screenFlows.length > 0) ||
+    project.data.figmaEmbedUrl
+);
 ---
 
 <BaseLayout title={project.data.title} description={project.data.summary}>
-  <article class="mx-auto max-w-3xl">
+  <article class:list={['mx-auto', hasUiuxShowcase ? 'max-w-4xl' : 'max-w-3xl']}>
     <a
       href="/projects"
       class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
@@ -51,14 +56,24 @@ const { Content } = await render(project);
       }
 
       {
-        (project.data.repoUrl || project.data.demoUrl) && (
+        (project.data.prototypeUrl || project.data.repoUrl || project.data.demoUrl) && (
           <div class="mt-6 flex flex-wrap gap-3">
+            {project.data.prototypeUrl && (
+              <a
+                href={project.data.prototypeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="press-tactile inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
+              >
+                Open Prototype →
+              </a>
+            )}
             {project.data.demoUrl && (
               <a
                 href={project.data.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
+                class="press-tactile inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
               >
                 Live Demo →
               </a>
@@ -68,7 +83,7 @@ const { Content } = await render(project);
                 href={project.data.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
+                class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
               >
                 Source Code →
               </a>
@@ -78,20 +93,106 @@ const { Content } = await render(project);
       }
     </header>
 
+    {/* 1. Atas (Hero): Editorial Mockup */}
     {
-      project.data.coverImage && (
-        <div class="mt-8 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
-          <img
-            src={project.data.coverImage}
-            alt={`${project.data.title} screenshot`}
-            class="w-full object-cover"
-          />
-        </div>
+      project.data.editorialHeroImage ? (
+        <section aria-label="Editorial hero mockup" class="mt-8">
+          <div class="mx-auto max-w-2xl overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+            <img
+              src={project.data.editorialHeroImage}
+              alt={`${project.data.title} editorial showcase`}
+              loading="eager"
+              decoding="async"
+              class="block w-full object-cover"
+            />
+          </div>
+        </section>
+      ) : (
+        project.data.coverImage && (
+          <div class="mt-8 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+            <img
+              src={project.data.coverImage}
+              alt={`${project.data.title} screenshot`}
+              class="w-full object-cover"
+            />
+          </div>
+        )
       )
     }
 
-    <div class="article-prose mt-8">
+    {/* 2. Tengah (Screen Breakdown): Horizontal raw screens + concise HTML breakdown */}
+    {
+      project.data.screenFlows && project.data.screenFlows.length > 0 && (
+        <section aria-label="Screen breakdown" class="mt-12 border-t border-border-subtle pt-10">
+          <div class="mb-6">
+            <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Screen Breakdown</p>
+            <h2 class="mt-1.5 text-xl font-medium tracking-tight text-ink-primary">
+              End-to-End Neighborhood Flow
+            </h2>
+          </div>
+
+          <ol class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {project.data.screenFlows.map((screen) => (
+              <li class="flex flex-col">
+                <div class="overflow-hidden rounded-[1.45rem] border border-border-strong bg-surface-inset p-1.5">
+                  <img
+                    src={screen.image}
+                    alt={`${project.data.title} — ${screen.title}`}
+                    loading="lazy"
+                    decoding="async"
+                    class="block w-full rounded-[1.1rem]"
+                  />
+                </div>
+                <div class="mt-3.5">
+                  <span class="font-mono text-xs text-accent">{screen.step}</span>
+                  <h3 class="mt-0.5 text-sm font-medium text-ink-primary">{screen.title}</h3>
+                  <p class="mt-1 text-xs leading-relaxed text-ink-secondary">{screen.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+
+    <div class="article-prose mt-10">
       <Content />
     </div>
+
+    {/* 3. Bawah (Interactive / Figma Embed) */}
+    {
+      project.data.figmaEmbedUrl && (
+        <section aria-label="Interactive prototype" class="mt-12 border-t border-border-subtle pt-10">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Interactive Prototype</p>
+              <h2 class="mt-1 text-xl font-medium tracking-tight text-ink-primary">
+                Try the Figma Prototype
+              </h2>
+            </div>
+            {project.data.prototypeUrl && (
+              <a
+                href={project.data.prototypeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
+              >
+                Open in Figma →
+              </a>
+            )}
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-border-subtle bg-surface-inset">
+            <iframe
+              src={project.data.figmaEmbedUrl}
+              title={`${project.data.title} interactive Figma prototype`}
+              loading="lazy"
+              allowfullscreen
+              class="aspect-[16/10] min-h-[420px] w-full border-0 sm:min-h-[540px]"
+            />
+          </div>
+        </section>
+      )
+    }
   </article>
 </BaseLayout>
