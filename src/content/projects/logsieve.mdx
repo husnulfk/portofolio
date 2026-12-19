@@ -16,44 +16,33 @@ order: 1
 draft: false
 ---
 
-## Overview
+## Context
 
-`logsieve` is a static, zero-dependency Go CLI built for read-only forensic triage of Nginx access logs (`Combined`, `JSON`, `.log.gz`, and `stdin`).
+Incident responders need a fast way to triage raw Nginx access logs without mutating evidence or installing runtime dependencies on an affected host. I built `logsieve` as a single static Go binary that scans `Combined`, `JSON`, `.log.gz`, and `stdin` inputs and maps findings to six MITRE ATT&CK rule groups.
 
-It opens log files strictly with `os.O_RDONLY`, records pre- and post-processing SHA-256 hashes to confirm file integrity during triage, streams lines with bounded memory (`bufio.Reader` + `compress/gzip`), and exports deterministic reports in `table`, `jsonl`, `csv`, or `sarif` (v2.1.0).
+## Key Decisions
 
-## Detection Rules
+- **Read-only streaming with pre/post SHA-256:** The engine opens files with `os.O_RDONLY`, hashes each file before and after scanning, and streams lines via `bufio.Reader` + `compress/gzip` so gigabyte logs stay within bounded memory.
+- **Zero third-party dependencies:** A custom stdlib YAML loader reads custom threshold configs without pulling external parser trees, keeping the static binary (`CGO_ENABLED=0`) portable across air-gapped Linux hosts.
+- **Deterministic multi-format reporting:** Worker-pool results sort by timestamp, rule ID, and source IP before exporting to `table`, `jsonl`, `csv`, or `sarif` (v2.1.0), so repeated runs produce identical diffs.
+- **Stateful sliding-window detection:** Beyond single-line regexes (`EXPLOIT-SQLI/XSS/SSTI/CMDI/TRAVERSAL`), the analyzer tracks per-IP 401/403 bursts (`CRED-STUFFING`), `bytes_sent` spikes (`HTTP-EXFIL`), and `4xx`-then-`200` webhook replays.
 
-Six deterministic rule groups mapped to MITRE ATT&CK:
+## Sample Output
 
-- `T1595.002` (`SCAN-PROBE`, `SCAN-404-BURST`): Sensitive path probes (`/.env`, `/.git/config`, `/wp-login.php`, `/actuator`) and 404 bursts per IP.
-- `T1190` (`EXPLOIT-SQLI/XSS/SSTI/CMDI/TRAVERSAL`): Injection and traversal patterns across URI, query string, or User-Agent (up to 2x URL-decoded).
-- `T1110.004` (`CRED-STUFFING`): `POST` 401/403 bursts against authentication endpoints per IP within a sliding window.
-- `T1505.003` (`WEBSHELL-POST`, `WEBSHELL-PARAM`): Script uploads, high-entropy `POST` requests, or shell parameters (`cmd=`, `exec=`) under upload paths.
-- `T1041` (`HTTP-EXFIL-SINGLE`, `HTTP-EXFIL-CUMULATIVE`): Single or cumulative `bytes_sent` spikes exceeding configured thresholds.
-- `WEBHOOK-REPLAY`: `400`/`401`/`403` followed by `200` on webhook or payment endpoints from the same IP (ignoring `500`/`502`/`503` retries).
+```text
+$ logsieve -f table testdata/sample_combined.log
 
-## Architecture
+RULE              MITRE       SEVERITY  SOURCE IP       EVIDENCE
+EXPLOIT-SQLI      T1190       HIGH      198.51.100.24   GET /api/items?id=1%27+OR+1%3D1--
+CRED-STUFFING     T1110.004   HIGH      203.0.113.17    18x POST 401 on /login within 60s
+SCAN-PROBE        T1595.002   MEDIUM    198.51.100.88   GET /.env, /.git/config (404)
+WEBSHELL-PARAM    T1505.003   HIGH      192.0.2.41      POST /uploads/shell.php?cmd=id
 
-- `cmd/logsieve/`: CLI entrypoint with flags (`-f`, `-o`, `-c`, `-w`, `-t`).
-- `internal/parser/`: Nginx Combined and JSON log parser.
-- `internal/analyzer/`: 6 deterministic rule engines and a zero-dependency YAML threshold loader.
-- `internal/engine/`: `os.O_RDONLY` streaming, pre/post SHA-256 verification, worker pool, deterministic sorting.
-- `internal/report/`: `table`, `jsonl`, `csv`, and `sarif` formatters.
-- Isolated Docker testbed (`--network none`) for reproducible testing and benchmarks.
-
-## Usage Example
-
-```bash
-# Build static binary
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o logsieve ./cmd/logsieve
-
-# Triage logs with custom thresholds and export SARIF v2.1.0
-./logsieve -f sarif -c testdata/thresholds.yaml -o report.sarif testdata/sample_combined.log testdata/sample_json.log
+[integrity] testdata/sample_combined.log sha256 match (pre == post)
 ```
 
-## Limitations
+## Trade-offs & What's Next
 
-- Inspects Nginx access log fields only; request and response bodies are out of scope.
-- Low-and-slow activity spread beyond the sliding window can evade stateful thresholds unless tuned in `--config`.
-- Pre/post SHA-256 proves files stayed intact during triage, not before acquisition.
+- **Access-log fields only:** Request and response bodies stay outside scope because standard Nginx access logs do not capture payloads.
+- **Window boundary evasion:** Low-and-slow attacks spread past the sliding window can slip under stateful thresholds unless operators tune `--config`.
+- **Integrity scope:** Pre/post SHA-256 proves files stayed intact during triage, not before acquisition. Next step is optional manifest signing for chain-of-custody handoffs.

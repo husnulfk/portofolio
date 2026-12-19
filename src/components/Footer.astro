@@ -1,5 +1,6 @@
 ---
 import { site } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
 
 const year = new Date().getFullYear();
 const activeLinks = site.links.filter((link) => Boolean(link.href));
@@ -17,15 +18,17 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
     </div>
     {
       activeLinks.length > 0 && (
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-1">
           {activeLinks.map((link) => (
             <a
               href={link.href}
+              aria-label={link.label}
+              title={link.label}
               target={link.href.startsWith('http') ? '_blank' : undefined}
               rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              class="inline-flex min-h-[44px] items-center text-ink-secondary transition-colors hover:text-ink-primary"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-white"
             >
-              {link.label}
+              <SocialIcon name={link.label} />
             </a>
           ))}
         </div>

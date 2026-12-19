@@ -36,11 +36,17 @@ draft: false
 
 ## Context
 
-**Personal Health Assistant** is a 14-screen mobile UI/UX prototype and design system created for **JOINTS UGM**. It unifies daily preventive health habits—nutrition, sleep, exercise, and air-quality awareness—with rapid emergency assistance.
+Preventive health habits and emergency actions usually live in separate apps, forcing users to hunt through menus when something goes wrong. I designed **Personal Health Assistant** for **JOINTS UGM** as a 14-screen mobile prototype and design system that pairs daily nutrition, sleep, and air-quality tracking with one-tap emergency routing.
 
-## Key Design Decisions
+## Key Decisions
 
-- **Actionable daily summary:** Places ISPU air quality, remaining calorie budget, and short sleep alerts at the top of the dashboard so users see what needs attention immediately.
-- **Low-friction meal capture:** Uses camera scanning with a gallery fallback to reduce manual calorie logging fatigue.
-- **Shareable health trends:** Groups weekly and monthly sleep, air-quality, and exercise charts with a direct PDF export button.
-- **High-contrast emergency state:** Isolates the SOS ambulance call button and nearest hospital distances for rapid recognition under stress.
+- **Actionable daily summary:** Local ISPU air quality, remaining calorie budget, and sleep alerts sit at the top of the dashboard so users spot what needs action on first glance.
+- **Camera-first meal capture:** A food scanner with a gallery picker replaces manual calorie search to cut logging fatigue.
+- **Exportable health trends:** Weekly and monthly sleep, ISPU, and exercise charts pair with a one-tap PDF export for clinic visits.
+- **Isolated emergency state:** The SOS ambulance button and nearest hospital distances use a high-contrast layout separated from routine metrics for fast recognition under stress.
+
+## Trade-offs & What's Next
+
+- **Simulated AI recognition:** Food calorie estimates and hospital distance lookups are prototyped in Figma without a live vision model or GPS feed.
+- **Dense metric scope:** Combining calories, sleep, ISPU, and SOS in one app risks cognitive load if notifications are not throttled.
+- **Next step:** Test emergency reachability with first-time users to confirm the SOS path takes under two taps from any tab.

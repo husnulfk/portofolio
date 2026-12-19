@@ -18,29 +18,25 @@ order: 2
 draft: false
 ---
 
-## Overview
+## Context
 
-Frontend demo of a cafe QR self-ordering flow and operational staff dashboard. All menu items, orders, tables, and daily sales recaps persist in `localStorage` via a client-side mock database (`demoStore.ts`) so the full workflow runs without a backend server.
+Small cafes often handle table orders manually at the cashier, creating bottlenecks during peak hours. I built Self Order as a full client-side prototype of a QR table-ordering flow paired with an operational staff dashboard so reviewers can test both customer and kitchen workflows in one browser.
 
-## Customer Flow
+## Key Decisions
 
-- Table selection (`Meja 01`–`Meja 06`) and camera-based QR code scanner (`jsqr`).
-- Searchable menu with sticky category tabs, drink variants (`Hot`/`Iced`, `Regular`/`Large`), add-ons, and custom item notes.
-- Cart drawer with quantity controls and order summary.
-- Simulated QRIS payment screen (`qrcode.react`) with one-click payment confirmation.
-- Live order status tracking: `pending_payment` → `paid` → `preparing` → `ready` → `completed`.
+- **Seeded `localStorage` store (`demoStore.ts`):** Menu items, table states, orders, and daily recaps persist in the browser with a one-click reset button, letting visitors test the entire lifecycle with zero backend setup.
+- **Shared state machine across customer and staff views:** Orders move through `pending_payment` → `paid` → `preparing` → `ready` → `completed`, backed by TanStack Query cache invalidation so updates in `/admin` reflect on the customer status screen.
+- **Role-scoped admin access:** Three demo roles (`owner`, `kasir`, `dapur`) isolate daily revenue recaps, receipt printing, and kitchen order queues inside one React Router v7 app.
+- **Browser-native QR loop:** Customers scan table codes with `jsqr` and view simulated QRIS payments via `qrcode.react`, while staff generate printable table QR codes from the dashboard.
 
-## Staff Dashboard (`/admin`)
+## Workspace Views
 
-Role-based access across three demo accounts (`owner`, `kasir`, `dapur`):
+![Self Order customer menu and cart flow](/images/projects/self-order-2.png)
 
-- **Order board:** Manage incoming orders across preparation stages and preview/print receipts.
-- **Sales history:** Search, status filtering, and pagination.
-- **Daily recap:** Revenue summary plus category, item, hourly, and table breakdowns.
-- **Management:** Menu items, categories, table QR generator, staff accounts, and one-click seed data reset.
+![Self Order staff dashboard and daily sales recap](/images/projects/self-order-3.png)
 
-## Stack
+## Trade-offs & What's Next
 
-- React 19, TypeScript, Vite 8, Tailwind CSS v4
-- TanStack Query v5, React Router v7
-- `qrcode.react` (QRIS & table QR generation), `jsqr` (camera QR scanner)
+- **No cross-device sync:** Because state lives in `localStorage`, orders placed on a phone do not appear on a separate cashier laptop.
+- **Simulated QRIS confirmation:** Payment uses a one-click confirmation button in place of a real payment gateway webhook.
+- **Next step:** Swap `demoStore.ts` for a REST + WebSocket backend so kitchen displays receive live orders across devices.

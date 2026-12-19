@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import MobileMockupPreview from '../components/MobileMockupPreview.astro';
 import TerminalPreview from '../components/TerminalPreview.astro';
+import SocialIcon from '../components/SocialIcon.astro';
 import { site } from '../data/site';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -190,15 +191,22 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
 
       {
         activeLinks.length > 0 ? (
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap gap-x-6 gap-y-2">
             {activeLinks.map((link) => (
               <a
                 href={link.href}
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
+                class="group inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-white"
               >
-                {link.label}
+                <SocialIcon name={link.label} class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white" />
+                <span>{link.label}</span>
+                <span
+                  class="text-xs text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
               </a>
             ))}
           </div>

@@ -36,11 +36,17 @@ draft: false
 
 ## Context
 
-DaurKita is a mobile-first web prototype created for **STACK 2026 (GDGoC ITB)** under Case 2: Stronger Communities and Everyday Services. Instead of fragmented solo trips to a waste bank, an RT/RW coordinator pools household recyclables into one scheduled collection round.
+Household recycling often fails because individual families produce too little sorted waste to justify solo trips to a waste bank. I designed DaurKita for **STACK 2026 (GDGoC ITB)** as a 15-screen mobile-first web prototype where an RT/RW coordinator pools neighborhood recyclables into one scheduled pickup round.
 
-## Key Design Decisions
+## Key Decisions
 
-- **Zero-install browser flow:** Opens directly from a shared neighborhood chat link so residents do not need to download a native app.
-- **Weight presets over manual guesses:** Quick bands (`< 2 kg`, `2–5 kg`, `> 5 kg`, `Not sure`) lower friction for households without a scale at home.
-- **Upfront sorting and pricing:** Partner rates per kg and a one-line sorting rule sit directly on the registration screen.
-- **Per-household weighing ledger:** The recycling partner enters actual weight per household at pickup, computing `weight × rate` automatically to avoid manual payout disputes.
+- **Zero-install browser flow:** Residents open the app from a neighborhood WhatsApp link without downloading a native app or managing complex onboarding.
+- **Weight presets over manual input:** Quick bands (`< 2 kg`, `2–5 kg`, `> 5 kg`, `Not sure`) let households register recyclables without owning a home scale.
+- **Upfront sorting and pricing:** Partner per-kg rates and a one-line sorting rule sit above the registration form so residents know payout expectations before pickup day.
+- **Per-household weighing ledger:** The recycling partner enters actual weight per household at pickup and calculates `weight × rate` on screen to prevent payout disputes.
+
+## Trade-offs & What's Next
+
+- **Static Figma prototype:** Calculations, round scheduling, and invite codes are simulated across linked frames rather than backed by a live database.
+- **Assumes an active coordinator:** The model relies on one trusted RT/RW lead to open rounds and share links each cycle.
+- **Next step:** Run usability testing with actual RT/RW coordinators and waste bank staff to validate the weighing screen under outdoor lighting and time pressure.

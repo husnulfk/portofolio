@@ -18,26 +18,25 @@ order: 3
 draft: false
 ---
 
-## Overview
+## Context
 
-Learnify is a frontend-only Learning Management System built with React 19, Vite 7, and Tailwind CSS 4. It separates Student and Manager workspaces and ships with four seeded Semester 1 Informatics courses stored in `localStorage` (`LEARNIFY_DEMO_STORE_V1`).
+Most portfolio LMS demos break once their free-tier backend sleeps or require a slow signup before you see a single lesson. I built Learnify as a browser-only React 19 LMS seeded with four Semester 1 Informatics courses so anyone can switch between Student and Manager roles on load.
 
-## Student Workspace
+## Key Decisions
 
-- Dashboard tracking level, total XP (+25 XP per completed lesson), and daily streak.
-- Course filtering by category and title search.
-- Numbered lesson path with progress bars across video and reading chapters.
-- Reading comfort controls: font sizing (`A-`, `A`, `A+`) and paper tint themes (`Warm Paper`, `Soft Sepia`, `Cozy Sand`).
+- **Versioned `localStorage` store (`LEARNIFY_DEMO_STORE_V1`):** All courses, lessons, enrollments, and XP state live in one schema-validated client store, keeping the demo self-contained without external API latency.
+- **Isolated Student and Manager workspaces:** Separate route trees and TanStack Query keys keep course authoring (CKEditor 5 rich text + YouTube IDs) clean from the student lesson player, while letting managers preview any lesson as a student.
+- **Reading comfort controls inside the player:** Students adjust font scale (`A-`, `A`, `A+`) and paper tint (`Warm Paper`, `Soft Sepia`, `Cozy Sand`) alongside XP (+25 per lesson) and streak progress.
+- **Schema-first forms:** React Hook Form + Zod validate course creation, cover uploads, and student registration before writing to the local store.
 
-## Manager Workspace
+## Workspace Views
 
-- Live overview counts for students, courses, video lessons, reading lessons, and completion rate.
-- Course creation, editing, and deletion with custom cover image uploads.
-- Lesson authoring supporting YouTube video IDs and CKEditor 5 rich text.
-- Student registration, profile updates, course enrollment, and student lesson player preview.
+![Learnify student lesson player and reading controls](/images/projects/learnify-lms-2.png)
 
-## Stack
+![Learnify manager dashboard and course authoring](/images/projects/learnify-lms-3.png)
 
-- React 19, React Router 7, Tailwind CSS 4 (`@tailwindcss/typography`)
-- TanStack Query, React Hook Form, Zod
-- CKEditor 5, Vite 7 with Vercel SPA rewrites
+## Trade-offs & What's Next
+
+- **Browser-bound persistence:** Clearing site storage resets authored courses and student XP back to the four seeded courses.
+- **Client-side media limits:** Uploaded cover images convert to local data URLs, which caps practical file size under `localStorage` quotas.
+- **Next step:** Connect authentication and object storage so instructors can publish courses across real student accounts.
