@@ -1,38 +1,16 @@
 ---
 import { site } from '../data/site';
-import SocialIcon from './SocialIcon.astro';
 
 const year = new Date().getFullYear();
-const activeLinks = site.links.filter((link) => Boolean(link.href));
 ---
 
 <footer class="border-t border-border-subtle/80">
-  <div class="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p>© {year} {site.name} · {site.degree}</p>
-      <span class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary">
-        <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
-        <span>Bandung</span>
-        <span id="live-wib-clock" aria-live="off">--:--:-- WIB</span>
-      </span>
-    </div>
-    {
-      activeLinks.length > 0 && (
-        <div class="flex flex-wrap items-center gap-1">
-          {activeLinks.map((link) => (
-            <a
-              href={link.href}
-              aria-label={link.label}
-              title={link.label}
-              target={link.href.startsWith('http') ? '_blank' : undefined}
-              rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              class="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-white"
-            >
-              <SocialIcon name={link.label} />
-            </a>
-          ))}
-        </div>
-      )
-    }
+  <div class="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <p>© {year} {site.name} · {site.degree}</p>
+    <span class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary">
+      <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+      <span>Bandung</span>
+      <span id="live-wib-clock" aria-live="off">--:--:-- WIB</span>
+    </span>
   </div>
 </footer>

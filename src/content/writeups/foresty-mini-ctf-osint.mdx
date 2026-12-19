@@ -19,6 +19,8 @@ The night photo captures an airport terminal exterior with a distinctive curved 
 
 Reverse image search with Google Lens identifies **Sultan Hasanuddin International Airport** in Makassar. Inspecting the terminal pin on Google Maps gives Plus Code `WGCX+WP` and postal code `90552`.
 
+![Airport terminal facade photo chall.jpg](/images/writeups/foresty-mini-ctf/osint-back-to-real-life.jpg)
+
 **Flag:** `FORESTY26{WGCX+WP_90552}`
 
 ---
@@ -34,5 +36,9 @@ The flight departure board inside the lounge shows Terminal 1B at Soekarno-Hatta
 ### Solution
 
 Inspect EXIF metadata with `exiftool chill.jpeg` to extract `Date/Time Original` (`2026:07:11`, formatted `07/11/2026`), then assemble all fields without spaces.
+
+![exiftool Date/Time Original metadata for chill.jpeg](/images/writeups/foresty-mini-ctf/osint-delayed-exif.png)
+
+![Airport lounge photo chill.jpeg showing flight board](/images/writeups/foresty-mini-ctf/osint-delayed-photo.jpg)
 
 **Flag:** `FORESTY26{CGK_UPG_07/11/2026_15:05_1B_BlueSky_SJ580}`

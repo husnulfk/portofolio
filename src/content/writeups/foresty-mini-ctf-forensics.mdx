@@ -29,6 +29,10 @@ data = bytes(int(bits[i:i+8], 2) for i in range(0, len(bits) - 7, 8))
 print(data[:200])
 ```
 
+![exiftool, binwalk, and PNG IEND inspection on sunset.png](/images/writeups/foresty-mini-ctf/forensics-plain-sight-1.png)
+
+![zsteg stack overflow error and manual PIL LSB extraction](/images/writeups/foresty-mini-ctf/forensics-plain-sight-2.png)
+
 **Flag:** `FORESTY26{5un537_15_b34u71ful_ju5t_l1k3_h3r}`
 
 ---
@@ -44,6 +48,10 @@ Filtering `http` traffic in Wireshark shows two GET requests from `127.0.0.1` to
 ### Solution
 
 Export `curhatan.pdf` via `File > Export Objects > HTTP...` in Wireshark. The PDF hides 1pt text in the bottom-left corner. Extract it with `pdftotext curhatan.pdf -` or select all (`Ctrl + A`) and paste into a plain text editor.
+
+![Wireshark HTTP capture showing GET /curhatan.pdf](/images/writeups/foresty-mini-ctf/forensics-track-connection-1.png)
+
+![Extracted hidden text from curhatan.pdf](/images/writeups/foresty-mini-ctf/forensics-track-connection-2.png)
 
 **Flag:** `FORESTY26{b4s1c_n3tw0rk_f0r3ns1c_1sn't_h4rd_1sn't_1t}`
 
@@ -64,6 +72,8 @@ s = "🐽👆👉🐼👊👋👐🐩🐭👲👫👟🐪👩🐪👖👘👩�
 result = "".join(chr(ord(c) - 0x1F3F7) for c in s)
 print(result)
 ```
+
+![Python Base100 decode script and output](/images/writeups/foresty-mini-ctf/forensics-what-is-this-son.png)
 
 **Flag:** `FORESTY26{th3r3_ar3_A_L0T_oF_St3G4n0graphy}`
 
@@ -86,5 +96,11 @@ tail -c +25791666 rawr.mp4 > hidden.mp4
 ```
 
 Play `hidden.mp4` to read the flag overlaid on the right side of the frame between seconds 5 and 6.
+
+![binwalk output on rawr.mp4](/images/writeups/foresty-mini-ctf/forensics-kokop-1.png)
+
+![grep ftypisom byte offsets in rawr.mp4](/images/writeups/foresty-mini-ctf/forensics-kokop-2.png)
+
+![Carved hidden.mp4 frame displaying flag](/images/writeups/foresty-mini-ctf/forensics-kokop-3.jpg)
 
 **Flag:** `FORESTY26{k0k0p4n_k3k0mp4k4n}`

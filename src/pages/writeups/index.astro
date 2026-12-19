@@ -51,10 +51,10 @@ const formatDate = (date: Date) =>
             <li data-category={item.data.category} class="writeup-row">
               <a
                 href={`/writeups/${item.id}`}
-                class="flex min-h-[60px] flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-surface-hover sm:flex-row sm:items-center sm:gap-4"
+                class="group flex min-h-[60px] flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-surface-hover sm:flex-row sm:items-center sm:gap-4"
               >
                 <div class="flex min-w-0 items-center gap-3.5">
-                  <span class="inline-flex w-[88px] shrink-0 items-center justify-center rounded bg-surface-inset px-2 py-1 font-mono text-xs text-accent">
+                  <span class="inline-flex w-[88px] shrink-0 items-center justify-center rounded bg-surface-inset px-2 py-1 font-mono text-xs text-ink-secondary transition-colors group-hover:text-accent">
                     {item.data.category}
                   </span>
                   <div class="min-w-0">

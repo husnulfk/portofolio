@@ -18,8 +18,14 @@ const displayProjects =
 
 const uiuxProjects = allProjects.filter((p) => p.data.category === 'uiux');
 
-const recentWriteups = (await getCollection('writeups', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+const allWriteups = await getCollection('writeups', ({ data }) => !data.draft);
+const writeupCategories = Object.entries(
+  allWriteups.reduce<Record<string, number>>((acc, item) => {
+    acc[item.data.category] = (acc[item.data.category] ?? 0) + 1;
+    return acc;
+  }, {})
+)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
   .slice(0, 5);
 
 const activeLinks = site.links.filter((link) => Boolean(link.href));
@@ -88,41 +94,32 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
     }
 
     <!-- Row 2 Right (50%): CTF Write-ups -->
-    <div
+    <a
+      href="/writeups"
       data-enter
       style="--enter-delay: 260ms;"
-      class="bento-card flex flex-col justify-between p-5 sm:p-6"
+      class="bento-card group flex flex-col justify-between p-5 sm:p-6"
     >
       <div>
         <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-medium tracking-tight text-ink-primary">CTF Write-ups</h2>
-            <p class="mt-1 text-sm text-ink-secondary">Challenge notes and walkthroughs</p>
-          </div>
-          <a
-            href="/writeups"
-            aria-label="View all CTF write-ups"
-            class="inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary"
-          >
+          <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+            CTF Write-ups
+          </h2>
+          <span class="inline-flex items-center gap-1 font-mono text-xs text-ink-muted transition-colors group-hover:text-ink-primary">
             <span>All</span>
             <span class="arrow-nudge" aria-hidden="true">→</span>
-          </a>
+          </span>
         </div>
 
         {
-          recentWriteups.length > 0 ? (
+          writeupCategories.length > 0 ? (
             <ul class="mt-4 divide-y divide-border-subtle">
-              {recentWriteups.map((item) => (
-                <li>
-                  <a
-                    href={`/writeups/${item.id}`}
-                    class="flex min-h-[46px] items-center gap-3 py-2 text-sm text-ink-primary transition-colors hover:text-accent"
-                  >
-                    <span class="inline-flex w-[80px] shrink-0 items-center justify-center rounded bg-surface-inset px-1.5 py-0.5 font-mono text-[11px] text-accent">
-                      {item.data.category}
-                    </span>
-                    <span class="truncate">{item.data.title}</span>
-                  </a>
+              {writeupCategories.map(([category, count]) => (
+                <li class="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm">
+                  <span class="text-ink-primary transition-colors group-hover:text-accent">{category}</span>
+                  <span class="font-mono text-xs tabular-nums text-ink-muted transition-colors group-hover:text-ink-secondary">
+                    {String(count).padStart(2, '0')} {count === 1 ? 'note' : 'notes'} →
+                  </span>
                 </li>
               ))}
             </ul>
@@ -133,7 +130,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
           )
         }
       </div>
-    </div>
+    </a>
   </section>
 
   <!-- UI/UX Section (Clean Mockup Tanpa Teks) -->

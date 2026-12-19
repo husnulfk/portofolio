@@ -13,6 +13,10 @@ draft: false
 
 Connecting via `ncat` returns a Base64-encoded string. Decode it with `base64 -d` or CyberChef to reveal the flag.
 
+![ncat SSL output returning Base64 string](/images/writeups/foresty-mini-ctf/crypto-base64-ncat.jpg)
+
+![CyberChef From Base64 decode output](/images/writeups/foresty-mini-ctf/crypto-base64-cyberchef.png)
+
 **Flag:** `FORESTY26{y1pp3_!!!_y0u_kn0wn_b4s3_64_n0w_e05c7661}`
 
 ---
@@ -29,6 +33,10 @@ c = [182, 191, 162, ...]  # integer array from server output
 flag = "".join(chr(x ^ key) for x in c)
 print(flag)
 ```
+
+![ncat output with hex key and integer array c](/images/writeups/foresty-mini-ctf/crypto-xor-ncat.png)
+
+![Python single-byte XOR solve output](/images/writeups/foresty-mini-ctf/crypto-xor-solve.png)
 
 **Flag:** `FORESTY26{b3l4j4r_funct10n_ch4r_g31s_!!!_a69b639d}`
 
@@ -49,6 +57,10 @@ for key in range(256):
 
 Key `215` recovers the plaintext flag.
 
+![Python XOR brute-force loop](/images/writeups/foresty-mini-ctf/crypto-brute-xor-code.png)
+
+![Brute-force output highlighting Key 215](/images/writeups/foresty-mini-ctf/crypto-brute-xor-output.png)
+
 **Flag:** `FORESTY26{l41n_k4l1_j4ng4n_brut3f0rc3_p44ssw0rd_0rg_y4_381ef591}`
 
 ---
@@ -58,6 +70,8 @@ Key `215` recovers the plaintext flag.
 **Author:** `0x` · **Connect:** `ncat --ssl bytesforrivestv1.ctf.uwuu.dev 443`
 
 The server returns a large decimal integer representing raw bytes (`long_to_bytes`). Convert the decimal value to base 16 (`To Base`, Radix 16) and decode with `From Hex` in CyberChef.
+
+![CyberChef To Base 16 and From Hex recipe](/images/writeups/foresty-mini-ctf/crypto-bytes-rivest.png)
 
 **Flag:** `FORESTY26{n0w_y0u_kn0w_wh4t's_byt3s_4nd_b1g_1nt_th1s_c4n_us3_0n_RSA_d94af2d7}`
 
@@ -74,6 +88,10 @@ h = hex(c)[2:]
 h = "0" * (len(h) % 2) + h
 print(bytes.fromhex(h).decode())
 ```
+
+![ncat output showing e = 1 and integer c](/images/writeups/foresty-mini-ctf/crypto-mini-rivest-ncat.png)
+
+![Python hex decode recovering plaintext flag](/images/writeups/foresty-mini-ctf/crypto-mini-rivest-solve.png)
 
 **Flag:** `FORESTY26{e=1??_4r3_y0u_k1dd1ng_me_??_1t's_s4m3_n0_3ncrypt_101_acac539a}`
 
@@ -98,5 +116,9 @@ for line in s.makefile("rb"):
         ans = bytes.fromhex(line).decode(errors="replace")
         s.sendall(ans.encode() + b"\n")
 ```
+
+![Python SSL socket automation script](/images/writeups/foresty-mini-ctf/crypto-hexy-code.png)
+
+![Round 50/50 completion printing flag](/images/writeups/foresty-mini-ctf/crypto-hexy-output.png)
 
 **Flag:** `FORESTY26{h3xy_d0_4n_4ut0m4t10n_:p_1e4db163}`

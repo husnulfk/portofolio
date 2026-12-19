@@ -26,6 +26,12 @@ unzip -p chall.zip data/chunk_00912.bin
 
 `data/chunk_00912.bin` (36 bytes) prints the flag.
 
+![unzip -l listing dummy 5242880-byte chunks](/images/writeups/foresty-mini-ctf/misc-bomb-1.jpg)
+
+![Filtering out 5242880-byte entries reveals chunk_00912.bin](/images/writeups/foresty-mini-ctf/misc-bomb-2.png)
+
+![Streaming data/chunk_00912.bin to stdout](/images/writeups/foresty-mini-ctf/misc-bomb-3.jpg)
+
 **Flag:** `FORESTY26{h00_t3rny4t4_1n1_z1p_b0mb}`
 
 ---
@@ -42,6 +48,8 @@ Playing `chall.mp3` produces backwards speech because the audio track is chronol
 
 Reverse `chall.mp3` and play the exported clip to hear the spoken flag clearly.
 
+![Reversed audio waveform preview for chall.mp3](/images/writeups/foresty-mini-ctf/misc-sanity-check.png)
+
 **Flag:** `FORESTY26{iniflaggampang}`
 
 ---
@@ -57,5 +65,7 @@ The prompt hints at **Phase Cancellation** / Out Of Phase Stereo (OOPS). Identic
 ### Solution
 
 Load `dibalik_pintu.wav` into FL Studio Mixer, add `Fruity Stereo Shaper` with `Presets > Mixing > Side` to cancel identical mono noise, and boost gain with `FabFilter Pro-L 2`. A clear Indonesian TTS voice reads the flag from `00:05` to `00:47`.
+
+![FL Studio Mixer with Fruity Stereo Shaper Side preset and FabFilter Pro-L 2](/images/writeups/foresty-mini-ctf/misc-dibalik-pintu.jpg)
 
 **Flag:** `FORESTY26{ini_real_dibalik_pintu_lab_foresty_tult_lantai_5_ruangan_16}`

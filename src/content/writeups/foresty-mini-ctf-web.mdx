@@ -19,6 +19,8 @@ After registering and logging in, the dashboard loads user documents through a n
 
 Open any document from the dashboard and change the URL parameter to `/document.php?id=1` to read the admin's private document containing the flag.
 
+![Docuvault IDOR on document.php?id=1](/images/writeups/foresty-mini-ctf/web-docuvault.png)
+
 **Flag:** `FORESTY26{b4s1c_1d0r_94mp4n9_b4ng3t_k4n_ch4ll_ku_xD}`
 
 ---
@@ -34,5 +36,7 @@ Viewing page source (`Ctrl+U`) reveals `secret.js`, which defines four obfuscate
 ### Solution
 
 Open DevTools Console and evaluate each variable. Evaluating `whutwhut` prints the plaintext flag string.
+
+![DevTools Console output for whutwhut](/images/writeups/foresty-mini-ctf/web-question-mark.png)
 
 **Flag:** `FORESTY26{u're_r1ght_th1s_i5_th3_53cr3t!!!}`
