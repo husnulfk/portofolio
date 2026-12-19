@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectPreview from '../../components/ProjectPreview.astro';
 import MobileMockupPreview from '../../components/MobileMockupPreview.astro';
+import TerminalPreview from '../../components/TerminalPreview.astro';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
@@ -20,7 +21,7 @@ const filters = [
   <section class="mb-8">
     <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">Projects</h1>
     <p class="mt-2 max-w-2xl text-base text-ink-secondary">
-      Web applications, command-line tools, and UI/UX explorations.
+      Web applications, command-line tools, and UI/UX explorations
     </p>
   </section>
 
@@ -55,77 +56,32 @@ const filters = [
             <a
               href={`/projects/${project.id}`}
               data-category={project.data.category}
-              class="bento-card project-card group flex flex-col justify-between p-5 sm:p-6"
+              class="bento-card project-card group flex flex-col p-5 sm:p-6"
             >
-              <div>
-                <div class="flex items-start justify-between gap-3">
-                  <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
-                    {project.data.title}
-                  </h2>
-                  <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
-                </div>
-                <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
-                  {project.data.summary}
-                </p>
+              {project.data.category === 'uiux' &&
+              project.data.previewImages &&
+              project.data.previewImages.length > 0 ? (
+                <MobileMockupPreview images={project.data.previewImages} title={project.data.title} />
+              ) : project.data.previewImages && project.data.previewImages.length > 0 ? (
+                <ProjectPreview images={project.data.previewImages} title={project.data.title} />
+              ) : project.data.coverImage ? (
+                <ProjectPreview images={[project.data.coverImage]} title={project.data.title} />
+              ) : (
+                project.data.previewLines &&
+                project.data.previewLines.length > 0 && (
+                  <TerminalPreview lines={project.data.previewLines} />
+                )
+              )}
 
-                {project.data.category === 'uiux' &&
-                project.data.previewImages &&
-                project.data.previewImages.length > 0 ? (
-                  <MobileMockupPreview
-                    images={project.data.previewImages}
-                    title={project.data.title}
-                    class="mt-4"
-                  />
-                ) : project.data.previewImages && project.data.previewImages.length > 0 ? (
-                  <ProjectPreview
-                    images={project.data.previewImages}
-                    title={project.data.title}
-                    class="mt-4"
-                  />
-                ) : project.data.coverImage ? (
-                  <ProjectPreview
-                    images={[project.data.coverImage]}
-                    title={project.data.title}
-                    class="mt-4"
-                  />
-                ) : (
-                  project.data.previewLines &&
-                  project.data.previewLines.length > 0 && (
-                    <div class="terminal-idle mt-4 flex aspect-video flex-col justify-center overflow-x-auto rounded-xl border border-border-subtle bg-surface-inset p-3.5 font-mono text-xs leading-relaxed text-ink-secondary">
-                      <div class="mb-2.5 flex items-center justify-between" aria-hidden="true">
-                        <div class="flex items-center gap-1.5">
-                          <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-                          <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-                          <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-                        </div>
-                        <span class="flex items-center gap-1.5 text-[10px] tracking-wider text-ink-muted">
-                          <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
-                          <span>RDONLY</span>
-                        </span>
-                      </div>
-                      {project.data.previewLines.slice(0, 5).map((line, lineIdx) => (
-                        <p
-                          class:list={[
-                            'truncate rounded px-1.5 py-0.5',
-                            line.startsWith('$')
-                              ? 'mb-1 text-ink-primary'
-                              : 'terminal-row-idle text-ink-secondary',
-                          ]}
-                          style={!line.startsWith('$') ? `--row-i: ${lineIdx - 1};` : undefined}
-                        >
-                          {line}
-                          {line.startsWith('$') && (
-                            <span
-                              class="terminal-cursor ml-1 inline-block h-3 w-1.5 bg-accent align-middle"
-                              aria-hidden="true"
-                            ></span>
-                          )}
-                        </p>
-                      ))}
-                    </div>
-                  )
-                )}
+              <div class="mt-4 flex items-baseline justify-between gap-3">
+                <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+                  {project.data.title}
+                </h2>
+                <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
               </div>
+              <p class="mt-1 truncate text-sm text-ink-secondary">
+                {project.data.tagline ?? project.data.summary}
+              </p>
 
               {project.data.stack.length > 0 && (
                 <div class="mt-5 flex flex-wrap gap-1.5">
@@ -144,7 +100,7 @@ const filters = [
           <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">No matches</p>
           <h2 class="mt-2 text-lg font-medium text-ink-primary">No projects in this category yet</h2>
           <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
-            Entries added under this category will appear here automatically.
+            Entries added under this category will appear here automatically
           </p>
         </div>
       </>
@@ -153,7 +109,7 @@ const filters = [
         <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Empty directory</p>
         <h2 class="mt-2 text-lg font-medium text-ink-primary">No projects published yet</h2>
         <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
-          Web apps, CLI tools, and UI/UX studies will appear here once added.
+          Web apps, CLI tools, and UI/UX studies will appear here once added
         </p>
       </div>
     )

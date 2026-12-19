@@ -1,6 +1,7 @@
 ---
 title: "LogSieve"
-summary: "Zero-dependency Go CLI for read-only forensic triage of Nginx access logs."
+summary: "Zero-dependency Go CLI for read-only forensic triage of Nginx access logs"
+tagline: "Go CLI for Nginx log triage"
 category: "cli"
 status: "featured"
 bentoSpan: "large"
@@ -8,12 +9,9 @@ year: "2026"
 stack: ["Go 1.25", "CLI", "DFIR", "SARIF", "Docker"]
 repoUrl: "https://github.com/husnulfk/logsieve"
 previewLines:
-  - "$ logsieve -f table -c thresholds.yaml access.log"
-  - "[T1595.002] SCAN-PROBE / SCAN-404-BURST"
-  - "[T1190]     EXPLOIT-SQLI / XSS / SSTI / CMDI / TRAVERSAL"
-  - "[T1110.004] CRED-STUFFING (POST 401/403 sliding window)"
-  - "[T1505.003] WEBSHELL-POST / WEBSHELL-PARAM"
-  - "[T1041]     HTTP-EXFIL-SINGLE / CUMULATIVE"
+  - "$ logsieve -f table access.log"
+  - "[T1190] EXPLOIT-SQLI / XSS"
+  - "[T1110.004] CRED-STUFFING"
 order: 1
 draft: false
 ---

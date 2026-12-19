@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectPreview from '../components/ProjectPreview.astro';
 import MobileMockupPreview from '../components/MobileMockupPreview.astro';
+import TerminalPreview from '../components/TerminalPreview.astro';
 import { site } from '../data/site';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
@@ -51,83 +52,36 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
           href={`/projects/${project.id}`}
           data-enter
           style={`--enter-delay: ${110 + index * 50}ms;`}
-          class="bento-card group flex flex-col justify-between p-5 sm:p-6"
+          class="bento-card group flex flex-col p-5 sm:p-6"
         >
-          <div>
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
-                  {project.data.title}
-                </h2>
-                <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
-                  {project.data.summary}
-                </p>
-              </div>
-              <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
-            </div>
-
-            {project.data.previewImages && project.data.previewImages.length > 0 ? (
-              <ProjectPreview
-                images={project.data.previewImages}
-                title={project.data.title}
-                eager={index < 2}
-                class="mt-5"
-              />
-            ) : project.data.coverImage ? (
-              <ProjectPreview
-                images={[project.data.coverImage]}
-                title={project.data.title}
-                eager={index < 2}
-                class="mt-5"
-              />
-            ) : (
-              project.data.previewLines &&
-              project.data.previewLines.length > 0 && (
-                <div class="terminal-idle mt-5 flex aspect-video flex-col justify-center overflow-x-auto rounded-xl border border-border-subtle bg-surface-inset p-4 font-mono text-xs leading-relaxed text-ink-secondary">
-                  <div class="mb-3 flex items-center justify-between" aria-hidden="true">
-                    <div class="flex items-center gap-1.5">
-                      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-                      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-                      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-                    </div>
-                    <span class="flex items-center gap-1.5 text-[10px] tracking-wider text-ink-muted">
-                      <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
-                      <span>RDONLY</span>
-                    </span>
-                  </div>
-                  {project.data.previewLines.map((line, lineIdx) => (
-                    <p
-                      class:list={[
-                        'truncate rounded px-1.5 py-0.5',
-                        line.startsWith('$')
-                          ? 'mb-1 text-ink-primary'
-                          : 'terminal-row-idle text-ink-secondary',
-                      ]}
-                      style={!line.startsWith('$') ? `--row-i: ${lineIdx - 1};` : undefined}
-                    >
-                      {line}
-                      {line.startsWith('$') && (
-                        <span
-                          class="terminal-cursor ml-1 inline-block h-3 w-1.5 bg-accent align-middle"
-                          aria-hidden="true"
-                        ></span>
-                      )}
-                    </p>
-                  ))}
-                </div>
-              )
-            )}
-          </div>
-
-          {project.data.stack.length > 0 && (
-            <div class="mt-5 flex flex-wrap gap-1.5">
-              {project.data.stack.slice(0, 4).map((tech) => (
-                <span class="rounded-md border border-border-subtle bg-surface-inset px-2 py-0.5 font-mono text-xs text-ink-secondary">
-                  {tech}
-                </span>
-              ))}
-            </div>
+          {project.data.previewImages && project.data.previewImages.length > 0 ? (
+            <ProjectPreview
+              images={project.data.previewImages}
+              title={project.data.title}
+              eager={index < 2}
+            />
+          ) : project.data.coverImage ? (
+            <ProjectPreview
+              images={[project.data.coverImage]}
+              title={project.data.title}
+              eager={index < 2}
+            />
+          ) : (
+            project.data.previewLines &&
+            project.data.previewLines.length > 0 && (
+              <TerminalPreview lines={project.data.previewLines} />
+            )
           )}
+
+          <div class="mt-4 flex items-baseline justify-between gap-3">
+            <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+              {project.data.title}
+            </h2>
+            <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
+          </div>
+          <p class="mt-1 truncate text-sm text-ink-secondary">
+            {project.data.tagline ?? project.data.summary}
+          </p>
         </a>
       ))
     }
@@ -142,7 +96,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-medium tracking-tight text-ink-primary">CTF Write-ups</h2>
-            <p class="mt-1 text-sm text-ink-secondary">Challenge notes and walkthroughs.</p>
+            <p class="mt-1 text-sm text-ink-secondary">Challenge notes and walkthroughs</p>
           </div>
           <a
             href="/writeups"
@@ -173,7 +127,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
             </ul>
           ) : (
             <p class="mt-5 rounded-xl border border-dashed border-border-strong/70 bg-surface-inset px-3.5 py-3 font-mono text-xs text-ink-muted">
-              No write-ups published yet.
+              No write-ups published yet
             </p>
           )
         }
@@ -202,39 +156,21 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
               href={`/projects/${project.id}`}
               data-enter
               style={`--enter-delay: ${300 + index * 50}ms;`}
-              class="bento-card group flex flex-col justify-between p-5 sm:p-6"
+              class="bento-card group flex flex-col p-5 sm:p-6"
             >
-              <div>
-                <div class="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
-                      {project.data.title}
-                    </h3>
-                    <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
-                      {project.data.summary}
-                    </p>
-                  </div>
-                  <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
-                </div>
-
-                {project.data.previewImages && project.data.previewImages.length > 0 && (
-                  <MobileMockupPreview
-                    images={project.data.previewImages}
-                    title={project.data.title}
-                    class="mt-5"
-                  />
-                )}
-              </div>
-
-              {project.data.stack.length > 0 && (
-                <div class="mt-5 flex flex-wrap gap-1.5">
-                  {project.data.stack.slice(0, 4).map((tech) => (
-                    <span class="rounded-md border border-border-subtle bg-surface-inset px-2 py-0.5 font-mono text-xs text-ink-secondary">
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+              {project.data.previewImages && project.data.previewImages.length > 0 && (
+                <MobileMockupPreview images={project.data.previewImages} title={project.data.title} />
               )}
+
+              <div class="mt-4 flex items-baseline justify-between gap-3">
+                <h3 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+                  {project.data.title}
+                </h3>
+                <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
+              </div>
+              <p class="mt-1 truncate text-sm text-ink-secondary">
+                {project.data.tagline ?? project.data.summary}
+              </p>
             </a>
           ))}
         </div>
@@ -248,7 +184,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
       <div>
         <h2 class="text-base font-medium tracking-tight text-ink-primary">Contact</h2>
         <p class="mt-1 text-sm text-ink-secondary">
-          {site.location} · Open to discussions, collaboration, and learning opportunities.
+          {site.location} · Open to discussions, collaboration, and learning opportunities
         </p>
       </div>
 

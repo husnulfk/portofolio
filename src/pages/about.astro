@@ -7,18 +7,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
 
 <BaseLayout title="About" description={`About ${site.name} — ${site.degree}`}>
   <div class="mx-auto max-w-2xl">
-    <div class="flex items-center gap-3.5">
-      <img
-        src={site.avatar}
-        alt={site.name}
-        width="44"
-        height="44"
-        loading="eager"
-        decoding="async"
-        class="h-11 w-11 shrink-0 rounded-full border border-border-subtle object-cover"
-      />
-      <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">About</h1>
-    </div>
+    <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">About</h1>
 
     <div class="mt-6 space-y-4 text-base leading-relaxed text-ink-secondary">
       <p>

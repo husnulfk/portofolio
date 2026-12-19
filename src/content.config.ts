@@ -6,6 +6,8 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    // Short one-line card text (5-6 words); summary stays for the detail page and meta.
+    tagline: z.string().optional(),
     category: z.enum(['web', 'cli', 'systems', 'uiux', 'other']).default('web'),
     status: z.enum(['featured', 'published', 'archive']).default('published'),
     bentoSpan: z.enum(['large', 'wide', 'compact']).default('compact'),
