@@ -35,7 +35,9 @@ export function initSmoothScroll(): () => void {
 }
 
 /**
- * Light GSAP page entrance for [data-enter] blocks inside <main>.
+ * Light GSAP page entrance inside <main>:
+ * - GSAP-style masked word reveal on [data-hero-word] + crisp orange dot drop-in on [data-hero-dot]
+ * - Staggered rise on [data-enter] blocks
  * Uses gsap.context() so Astro View Transitions tear down cleanly with zero leaked tweens.
  */
 export function initPageEntrance(): () => void {
@@ -46,18 +48,56 @@ export function initPageEntrance(): () => void {
   const main = document.getElementById('main-content');
   if (!main) return () => {};
 
+  const heroWords = Array.from(main.querySelectorAll<HTMLElement>('[data-hero-word]'));
+  const heroDot = main.querySelector<HTMLElement>('[data-hero-dot]');
   const targets = Array.from(main.querySelectorAll<HTMLElement>('[data-enter]'));
-  if (targets.length === 0) return () => {};
+  if (heroWords.length === 0 && !heroDot && targets.length === 0) return () => {};
 
   const ctx = gsap.context(() => {
-    gsap.from(targets, {
-      y: 12,
-      opacity: 0,
-      duration: 0.46,
-      ease: 'power3.out',
-      stagger: 0.055,
-      clearProps: 'transform,opacity',
-    });
+    const tl = gsap.timeline();
+
+    if (heroWords.length > 0) {
+      tl.from(heroWords, {
+        yPercent: 115,
+        rotate: 2.2,
+        opacity: 0.001,
+        transformOrigin: 'left bottom',
+        duration: 0.78,
+        ease: 'power4.out',
+        stagger: 0.055,
+        clearProps: 'transform,opacity',
+      });
+    }
+
+    if (heroDot) {
+      tl.from(
+        heroDot,
+        {
+          scale: 0,
+          y: -12,
+          opacity: 0,
+          duration: 0.52,
+          ease: 'back.out(2.2)',
+          clearProps: 'transform,opacity',
+        },
+        heroWords.length > 0 ? '-=0.52' : 0
+      );
+    }
+
+    if (targets.length > 0) {
+      tl.from(
+        targets,
+        {
+          y: 12,
+          opacity: 0,
+          duration: 0.48,
+          ease: 'power3.out',
+          stagger: 0.055,
+          clearProps: 'transform,opacity',
+        },
+        heroWords.length > 0 ? '-=0.45' : 0
+      );
+    }
   }, main);
 
   return () => {

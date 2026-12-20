@@ -30,17 +30,45 @@ const writeupCategories = Object.entries(
   .slice(0, 5);
 
 const activeLinks = site.links.filter((link) => Boolean(link.href));
+const nameWords = site.name.split(' ');
+const affiliationWords = site.affiliation.split(' ');
 ---
 
 <BaseLayout>
   <!-- Left-aligned intro -->
   <section class="mb-12 sm:mb-14">
     <h1
-      data-enter
       class="font-serif text-[2rem] leading-[1.15] tracking-[-0.02em] text-ink-primary sm:text-[2.75rem]"
     >
-      <span class="block">{site.name}</span>
-      <span class="block text-ink-secondary">{site.affiliation}</span>
+      <span class="block">
+        {
+          nameWords.map((word, idx) => (
+            <span class="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+              <span data-hero-word class="inline-block will-change-transform">
+                {word}
+              </span>
+              {idx < nameWords.length - 1 && '\u00A0'}
+            </span>
+          ))
+        }
+        <span
+          data-hero-dot
+          class="ml-[0.08em] inline-block h-[0.2em] w-[0.2em] rounded-full bg-accent align-baseline will-change-transform"
+          aria-hidden="true"
+        ></span>
+      </span>
+      <span class="block text-ink-secondary">
+        {
+          affiliationWords.map((word, idx) => (
+            <span class="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+              <span data-hero-word class="inline-block will-change-transform">
+                {word}
+              </span>
+              {idx < affiliationWords.length - 1 && '\u00A0'}
+            </span>
+          ))
+        }
+      </span>
     </h1>
     <p
       data-enter
