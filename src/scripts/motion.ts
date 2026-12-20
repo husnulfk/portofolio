@@ -1,5 +1,6 @@
-// Lightweight, zero-dependency, GPU-composited motion primitives for Astro.
-// Only animates transform & opacity; every WAAPI animation is interruptible.
+// Motion primitives for Astro: Lenis smooth scroll, light GSAP entrances, and GPU-composited micro-interactions.
+import Lenis from 'lenis';
+import { gsap } from 'gsap';
 
 export const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 export const EASE_UI = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
@@ -11,6 +12,58 @@ export const prefersReducedMotion = (): boolean =>
 export const isFinePointer = (): boolean =>
   typeof window !== 'undefined' &&
   window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/**
+ * Smooth scrolling via Lenis (autoRaf + Astro View Transitions cleanup).
+ */
+export function initSmoothScroll(): () => void {
+  if (typeof window === 'undefined' || prefersReducedMotion()) {
+    return () => {};
+  }
+
+  const lenis = new Lenis({
+    autoRaf: true,
+    anchors: true,
+    stopInertiaOnNavigate: true,
+    duration: 1.05,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  });
+
+  return () => {
+    lenis.destroy();
+  };
+}
+
+/**
+ * Light GSAP page entrance for [data-enter] blocks inside <main>.
+ * Uses gsap.context() so Astro View Transitions tear down cleanly with zero leaked tweens.
+ */
+export function initPageEntrance(): () => void {
+  if (typeof window === 'undefined' || prefersReducedMotion()) {
+    return () => {};
+  }
+
+  const main = document.getElementById('main-content');
+  if (!main) return () => {};
+
+  const targets = Array.from(main.querySelectorAll<HTMLElement>('[data-enter]'));
+  if (targets.length === 0) return () => {};
+
+  const ctx = gsap.context(() => {
+    gsap.from(targets, {
+      y: 12,
+      opacity: 0,
+      duration: 0.46,
+      ease: 'power3.out',
+      stagger: 0.055,
+      clearProps: 'transform,opacity',
+    });
+  }, main);
+
+  return () => {
+    ctx.revert();
+  };
+}
 
 /**
  * 12. Interruptible WAAPI helper: cancels any running animation with the same

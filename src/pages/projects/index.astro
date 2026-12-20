@@ -24,7 +24,7 @@ const sorts = [
 ---
 
 <BaseLayout title="Projects" description="Selected web apps, CLI tools, and UI/UX work by Husnul Fikri.">
-  <section class="mb-8 flex flex-wrap items-end justify-between gap-4">
+  <section data-enter class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">Projects</h1>
       <p class="mt-2 max-w-2xl text-base text-ink-secondary">
@@ -137,6 +137,7 @@ const sorts = [
               <div class="mt-4 flex items-center justify-between gap-2">
                 <a
                   href={`/projects/${project.id}`}
+                  transition:name={`project-title-${project.id}`}
                   class="min-w-0 flex-1 text-lg font-medium tracking-tight text-ink-primary group-hover:text-white"
                 >
                   {project.data.title}

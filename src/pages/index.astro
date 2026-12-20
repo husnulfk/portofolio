@@ -37,7 +37,6 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
   <section class="mb-12 sm:mb-14">
     <h1
       data-enter
-      style="--enter-delay: 0ms;"
       class="font-serif text-[2rem] leading-[1.15] tracking-[-0.02em] text-ink-primary sm:text-[2.75rem]"
     >
       <span class="block">{site.name}</span>
@@ -45,7 +44,6 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
     </h1>
     <p
       data-enter
-      style="--enter-delay: 60ms;"
       class="mt-3.5 max-w-xl text-[15px] leading-relaxed text-ink-secondary sm:text-base"
     >
       {site.tagline}
@@ -69,6 +67,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
         {leadProject && (
           <a
             href={`/projects/${leadProject.id}`}
+            data-enter
             class="group grid grid-cols-1 items-center gap-5 border-t border-border-subtle pt-6 md:grid-cols-12 md:gap-8"
           >
             <div class="md:col-span-7">
@@ -94,7 +93,10 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
 
             <div class="md:col-span-5">
               <div class="flex items-baseline justify-between gap-3">
-                <h3 class="font-serif text-2xl tracking-[-0.015em] text-ink-primary transition-colors group-hover:text-white">
+                <h3
+                  transition:name={`project-title-${leadProject.id}`}
+                  class="font-serif text-2xl tracking-[-0.015em] text-ink-primary transition-colors group-hover:text-white"
+                >
                   {leadProject.data.title}
                 </h3>
                 <span class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
@@ -137,7 +139,10 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 )}
 
                 <div class="mt-3.5 flex items-baseline justify-between gap-3">
-                  <h3 class="text-lg font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white">
+                  <h3
+                    transition:name={`project-title-${project.id}`}
+                    class="text-lg font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white"
+                  >
                     {project.data.title}
                   </h3>
                   <span class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
@@ -177,7 +182,10 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
               )}
 
               <div class="mt-3.5 flex items-baseline justify-between gap-3">
-                <h3 class="text-base font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white">
+                <h3
+                  transition:name={`project-title-${project.id}`}
+                  class="text-base font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white"
+                >
                   {project.data.title}
                 </h3>
                 <span class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">

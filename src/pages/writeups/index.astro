@@ -13,7 +13,7 @@ const formatDate = (date: Date) =>
 ---
 
 <BaseLayout title="Write-ups" description="CTF challenge notes and technical write-ups by Husnul Fikri.">
-  <section class="mb-8 flex flex-wrap items-end justify-between gap-4">
+  <section data-enter class="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
       <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">CTF Write-ups</h1>
       <p class="mt-2 max-w-2xl text-base text-ink-secondary">
@@ -113,7 +113,12 @@ const formatDate = (date: Date) =>
                     {item.data.category}
                   </span>
                   <div class="min-w-0">
-                    <p class="truncate font-medium text-ink-primary">{item.data.title}</p>
+                    <p
+                      transition:name={`writeup-title-${item.id}`}
+                      class="truncate font-medium text-ink-primary"
+                    >
+                      {item.data.title}
+                    </p>
                     {item.data.event && (
                       <p class="truncate text-xs text-ink-muted">{item.data.event}</p>
                     )}

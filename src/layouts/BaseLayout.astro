@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import 'lenis/dist/lenis.css';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
@@ -51,7 +52,11 @@ const pageTitle = title === site.name ? `${site.name}` : `${title} / ${site.name
 
     <Navbar />
 
-    <main id="main-content" class="mx-auto w-full max-w-5xl flex-1 px-5 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
+    <main
+      id="main-content"
+      transition:animate="fade"
+      class="mx-auto w-full max-w-5xl flex-1 px-5 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8"
+    >
       <slot />
     </main>
 
@@ -59,6 +64,8 @@ const pageTitle = title === site.name ? `${site.name}` : `${title} / ${site.name
 
     <script>
       import {
+        initSmoothScroll,
+        initPageEntrance,
         initMagnetic,
         initStaticCounters,
         initExpandableCards,
@@ -99,6 +106,8 @@ const pageTitle = title === site.name ? `${site.name}` : `${title} / ${site.name
       document.addEventListener('astro:page-load', () => {
         cleanupAll();
         motionCleanups.push(
+          initSmoothScroll(),
+          initPageEntrance(),
           initMagnetic(),
           initStaticCounters(),
           initExpandableCards(),

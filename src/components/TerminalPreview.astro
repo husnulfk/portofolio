@@ -4,27 +4,41 @@ interface Props {
   class?: string;
 }
 
-// Line 0 is the command; line 1 is the key output line.
+// Line 0 is the command; line 1 is the highlighted finding; remaining lines carry the subtle idle scan.
 const { lines, class: className = '' } = Astro.props;
 ---
 
 <div
   class:list={[
-    'flex aspect-video flex-col justify-center gap-2 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset px-5 py-6 font-mono text-xs leading-relaxed text-ink-secondary sm:text-sm',
+    'terminal-idle flex aspect-video flex-col justify-center gap-1.5 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset px-5 py-5 font-mono text-xs leading-relaxed text-ink-secondary sm:text-sm',
     className,
   ]}
 >
+  <div class="mb-2 flex items-center justify-between text-[10px] tracking-wider text-ink-muted" aria-hidden="true">
+    <span>logsieve</span>
+    <span class="flex items-center gap-1.5">
+      <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
+      <span>RDONLY</span>
+    </span>
+  </div>
   {
     lines.slice(0, 3).map((line, idx) => (
       <p
+        style={idx > 1 ? `--row-i: ${idx - 1};` : undefined}
         class:list={[
           'truncate rounded-md px-2.5 py-1.5',
           idx === 0 && 'text-ink-primary',
           idx === 1 && 'border border-border-strong bg-surface text-accent',
-          idx > 1 && 'text-ink-secondary',
+          idx > 1 && 'terminal-row-idle',
         ]}
       >
         {line}
+        {idx === 0 && (
+          <span
+            class="terminal-cursor ml-1 inline-block h-3.5 w-1.5 bg-accent align-middle"
+            aria-hidden="true"
+          />
+        )}
       </p>
     ))
   }
