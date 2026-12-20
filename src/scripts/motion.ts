@@ -397,9 +397,7 @@ export function initStaticCounters(): () => void {
 }
 
 /**
- * 04. Expanding cards via interruptible FLIP.
- * Cards with [data-expand-card] toggle [data-expanded="true"] and smoothly FLIP
- * themselves and sibling cards in the same [data-expand-grid] container.
+ * 04. Expanding cards (fixed grid width, click-to-toggle + Esc to collapse).
  */
 export function initExpandableCards(): () => void {
   const cleanups: Array<() => void> = [];
@@ -409,37 +407,32 @@ export function initExpandableCards(): () => void {
     const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-expand-card]'));
     if (cards.length === 0) return;
 
+    const setCardOpen = (card: HTMLElement, open: boolean) => {
+      if (card.dataset.expanded === (open ? 'true' : 'false')) return;
+      card.dataset.expanded = open ? 'true' : 'false';
+      const btn = card.querySelector<HTMLButtonElement>('[data-expand-trigger]');
+      const body = card.querySelector<HTMLElement>('[data-expand-body]');
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (body) {
+        body.hidden = !open;
+        if (open && !prefersReducedMotion()) {
+          runInterruptible(
+            body,
+            'expand-fade',
+            [
+              { opacity: 0, transform: 'translate3d(0, 6px, 0)' },
+              { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+            ],
+            { duration: 220, easing: EASE_OUT }
+          );
+        }
+      }
+    };
+
     const toggleCard = (target: HTMLElement | null) => {
       const isAlreadyOpen = target?.dataset.expanded === 'true';
       const nextTarget = isAlreadyOpen ? null : target;
-
-      flipElements(
-        cards,
-        () => {
-          cards.forEach((card) => {
-            const open = card === nextTarget;
-            card.dataset.expanded = open ? 'true' : 'false';
-            const btn = card.querySelector<HTMLButtonElement>('[data-expand-trigger]');
-            const body = card.querySelector<HTMLElement>('[data-expand-body]');
-            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            if (body) {
-              body.hidden = !open;
-              if (open && !prefersReducedMotion()) {
-                runInterruptible(
-                  body,
-                  'expand-fade',
-                  [
-                    { opacity: 0, transform: 'translate3d(0, 6px, 0)' },
-                    { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-                  ],
-                  { duration: 240, easing: EASE_OUT }
-                );
-              }
-            }
-          });
-        },
-        { duration: 300, easing: EASE_OUT, scale: false }
-      );
+      cards.forEach((card) => setCardOpen(card, card === nextTarget));
     };
 
     cards.forEach((card) => {

@@ -8,6 +8,7 @@ interface Props {
 
 const { images, title, eager = false, class: className = '' } = Astro.props;
 const screens = images.slice(0, 3);
+const hasCycle = screens.length > 1;
 ---
 
 <div
@@ -15,6 +16,7 @@ const screens = images.slice(0, 3);
     'relative overflow-hidden rounded-xl border border-border-subtle bg-surface-inset',
     className,
   ]}
+  data-mockup-stage={hasCycle ? 'true' : undefined}
 >
   <div
     class="pointer-events-none absolute inset-0"
@@ -22,18 +24,15 @@ const screens = images.slice(0, 3);
     aria-hidden="true"
   ></div>
 
-  <div class="relative flex aspect-video w-full items-end justify-center gap-2.5 px-4 pt-5 sm:gap-3.5 sm:px-6 sm:pt-6">
+  <div class="relative flex aspect-video w-full items-end justify-center gap-2.5 px-4 pt-6 sm:gap-3.5 sm:px-6 sm:pt-7">
     {
       screens.map((src, idx) => {
-        const isCenter = screens.length === 3 && idx === 1;
+        const isInitialFocus = idx === 0;
         return (
           <div
-            class:list={[
-              'w-[30%] max-w-[146px] shrink-0 overflow-hidden rounded-t-[1.1rem] border border-b-0 border-border-strong/90 bg-canvas p-1 pb-0 shadow-lg transition-transform duration-300 ease-out motion-reduce:transition-none',
-              isCenter
-                ? 'z-10 -translate-y-1.5 group-hover:-translate-y-2.5'
-                : 'translate-y-2 opacity-90 group-hover:translate-y-1',
-            ]}
+            data-mockup-screen={idx}
+            data-active={isInitialFocus ? 'true' : 'false'}
+            class="mockup-screen w-[30%] max-w-[146px] shrink-0 overflow-hidden rounded-t-[1.1rem] border border-b-0 bg-canvas p-1 pb-0 shadow-lg will-change-transform"
           >
             <img
               src={src}
@@ -48,3 +47,154 @@ const screens = images.slice(0, 3);
     }
   </div>
 </div>
+
+<style>
+  /* Sequential Focus Lift (GPU transform + opacity only) */
+  .mockup-screen {
+    border-color: rgba(51, 51, 51, 0.85);
+    opacity: 0.72;
+    transform: translate3d(0, 10px, 0) scale(0.975);
+    z-index: 10;
+    transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 360ms ease,
+      border-color 360ms ease;
+  }
+
+  .mockup-screen[data-active="true"] {
+    border-color: rgba(255, 255, 255, 0.22);
+    opacity: 1;
+    transform: translate3d(0, -8px, 0) scale(1.03);
+    z-index: 20;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mockup-screen {
+      transition: none !important;
+      opacity: 0.92;
+      transform: translate3d(0, 6px, 0);
+    }
+    .mockup-screen[data-active="true"] {
+      opacity: 1;
+      transform: translate3d(0, -6px, 0);
+    }
+  }
+</style>
+
+<script>
+  import { isFinePointer, prefersReducedMotion } from '../scripts/motion';
+
+  const CYCLE_MS = 3000;
+  let mockupCleanups: Array<() => void> = [];
+
+  const cleanupMockups = () => {
+    mockupCleanups.forEach((fn) => fn());
+    mockupCleanups = [];
+  };
+
+  const initMockupStages = () => {
+    cleanupMockups();
+    if (prefersReducedMotion()) return;
+
+    const stages = document.querySelectorAll<HTMLElement>('[data-mockup-stage="true"]');
+
+    stages.forEach((stage) => {
+      const screens = Array.from(stage.querySelectorAll<HTMLElement>('[data-mockup-screen]'));
+      if (screens.length < 2) return;
+
+      let activeIdx = 0;
+      let timer: number | null = null;
+      let isVisible = false;
+      let isHovered = false;
+
+      const setActive = (nextIdx: number) => {
+        activeIdx = nextIdx;
+        screens.forEach((el, idx) => {
+          el.dataset.active = idx === activeIdx ? 'true' : 'false';
+        });
+      };
+
+      const stop = () => {
+        if (timer !== null) {
+          window.clearInterval(timer);
+          timer = null;
+        }
+      };
+
+      const start = () => {
+        if (timer !== null || !isVisible || isHovered || document.hidden) {
+          return;
+        }
+        setActive(activeIdx);
+        timer = window.setInterval(() => {
+          setActive((activeIdx + 1) % screens.length);
+        }, CYCLE_MS);
+      };
+
+      const triggerEl = stage.closest<HTMLElement>('.bento-card') ?? stage;
+
+      const onCardEnter = () => {
+        isHovered = true;
+        stop();
+      };
+
+      const onCardLeave = () => {
+        isHovered = false;
+        start();
+      };
+
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          stop();
+        } else {
+          start();
+        }
+      };
+
+      triggerEl.addEventListener('pointerenter', onCardEnter, { passive: true });
+      triggerEl.addEventListener('pointerleave', onCardLeave, { passive: true });
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      const screenHoverCleanups: Array<() => void> = [];
+      if (isFinePointer()) {
+        screens.forEach((screen, idx) => {
+          const onScreenEnter = () => setActive(idx);
+          screen.addEventListener('pointerenter', onScreenEnter, { passive: true });
+          screenHoverCleanups.push(() => screen.removeEventListener('pointerenter', onScreenEnter));
+        });
+      }
+
+      let observer: IntersectionObserver | null = null;
+      if ('IntersectionObserver' in window) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) {
+                start();
+              } else {
+                stop();
+              }
+            });
+          },
+          { threshold: 0.25 }
+        );
+        observer.observe(triggerEl);
+      } else {
+        isVisible = true;
+        start();
+      }
+
+      mockupCleanups.push(() => {
+        stop();
+        observer?.disconnect();
+        triggerEl.removeEventListener('pointerenter', onCardEnter);
+        triggerEl.removeEventListener('pointerleave', onCardLeave);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        screenHoverCleanups.forEach((fn) => fn());
+      });
+    });
+  };
+
+  document.addEventListener('astro:page-load', initMockupStages);
+  document.addEventListener('astro:before-swap', cleanupMockups);
+</script>

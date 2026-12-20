@@ -26,7 +26,7 @@ const hasMultiple = images.length > 1;
           decoding="async"
           data-flow-slide={idx}
           class:list={[
-            'absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 ease-out',
+            'absolute inset-0 h-full w-full object-cover object-top will-change-transform',
             idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
           ]}
         />
@@ -42,13 +42,13 @@ const hasMultiple = images.length > 1;
         data-flow-indicators
       >
         {images.map((_, idx) => (
-          <span
-            data-flow-dot={idx}
-            class:list={[
-              'h-[2.5px] flex-1 rounded-full transition-colors duration-300',
-              idx === 0 ? 'bg-accent' : 'bg-border-strong/80',
-            ]}
-          />
+          <span class="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-border-strong/70">
+            <span
+              data-flow-fill={idx}
+              class="block h-full w-full origin-left rounded-full bg-accent will-change-transform"
+              style={idx === 0 ? 'transform: scaleX(1);' : 'transform: scaleX(0);'}
+            />
+          </span>
         ))}
       </div>
     )
@@ -56,7 +56,10 @@ const hasMultiple = images.length > 1;
 </div>
 
 <script>
-  const INTERVAL_MS = 1800;
+  import { EASE_OUT, prefersReducedMotion, runInterruptible } from '../scripts/motion';
+
+  const SLIDE_INTERVAL_MS = 3000;
+  const SLIDE_DURATION_MS = 520;
   let activeCleanups: Array<() => void> = [];
 
   const cleanupPreviews = () => {
@@ -66,73 +69,174 @@ const hasMultiple = images.length > 1;
 
   const initPreviews = () => {
     cleanupPreviews();
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (prefersReducedMotion()) return;
 
     const roots = document.querySelectorAll<HTMLElement>('[data-flow-preview="true"]');
 
     roots.forEach((root) => {
       const slides = Array.from(root.querySelectorAll<HTMLImageElement>('[data-flow-slide]'));
-      const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-flow-dot]'));
+      const fills = Array.from(root.querySelectorAll<HTMLElement>('[data-flow-fill]'));
       if (slides.length < 2) return;
 
       let current = 0;
-      let timer: number | null = null;
+      let isVisible = false;
+      let isHovered = false;
+      let progressAnim: Animation | null = null;
 
-      const setSlide = (nextIdx: number) => {
-        if (nextIdx === current) return;
-        slides.forEach((img, idx) => {
-          const active = idx === nextIdx;
-          img.classList.toggle('opacity-100', active);
-          img.classList.toggle('z-10', active);
-          img.classList.toggle('opacity-0', !active);
-          img.classList.toggle('z-0', !active);
-        });
-        dots.forEach((dot, idx) => {
-          const active = idx === nextIdx;
-          dot.classList.toggle('bg-accent', active);
-          dot.classList.toggle('bg-border-strong/80', !active);
-        });
-        current = nextIdx;
-      };
-
-      const start = () => {
-        if (timer !== null) return;
-        timer = window.setInterval(() => {
-          setSlide((current + 1) % slides.length);
-        }, INTERVAL_MS);
-      };
-
-      const stop = () => {
-        if (timer !== null) {
-          window.clearInterval(timer);
-          timer = null;
+      const cancelProgress = () => {
+        if (progressAnim) {
+          progressAnim.onfinish = null;
+          progressAnim.cancel();
+          progressAnim = null;
         }
+      };
+
+      const syncStaticBars = (activeIdx: number) => {
+        fills.forEach((fill, idx) => {
+          fill.style.transform = idx < activeIdx ? 'scaleX(1)' : 'scaleX(0)';
+        });
+      };
+
+      const startCycleBar = () => {
+        cancelProgress();
+        if (!isVisible || isHovered || document.hidden) return;
+
+        syncStaticBars(current);
+        const activeFill = fills[current];
+        if (!activeFill) return;
+
+        progressAnim = activeFill.animate(
+          [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }],
+          { duration: SLIDE_INTERVAL_MS, easing: 'linear', fill: 'forwards' }
+        );
+
+        progressAnim.onfinish = () => {
+          if (!isVisible || isHovered || document.hidden) return;
+          advanceSlide((current + 1) % slides.length);
+        };
+      };
+
+      const advanceSlide = (nextIdx: number) => {
+        if (nextIdx === current) return;
+        const prevEl = slides[current];
+        const nextEl = slides[nextIdx];
+
+        // Reset z-index for all non-involved slides
+        slides.forEach((img, idx) => {
+          if (idx !== current && idx !== nextIdx) {
+            img.style.zIndex = '0';
+            img.style.opacity = '0';
+            img.style.transform = '';
+          }
+        });
+
+        // Depth slide (left -> right): outgoing recedes slightly right, incoming glides in from left
+        prevEl.style.zIndex = '10';
+        nextEl.style.zIndex = '20';
+        nextEl.style.opacity = '1';
+
+        const outAnim = runInterruptible(
+          prevEl,
+          'depth-slide',
+          [
+            { transform: 'translate3d(0, 0, 0) scale(1)', opacity: 1 },
+            { transform: 'translate3d(18%, 0, 0) scale(0.98)', opacity: 0.25 },
+          ],
+          { duration: SLIDE_DURATION_MS, easing: EASE_OUT }
+        );
+        if (outAnim) {
+          outAnim.addEventListener(
+            'finish',
+            () => {
+              if (current !== slides.indexOf(prevEl)) {
+                prevEl.style.opacity = '0';
+                prevEl.style.zIndex = '0';
+              }
+            },
+            { once: true }
+          );
+        }
+
+        runInterruptible(
+          nextEl,
+          'depth-slide',
+          [
+            { transform: 'translate3d(-100%, 0, 0)', opacity: 0.92 },
+            { transform: 'translate3d(0, 0, 0)', opacity: 1 },
+          ],
+          { duration: SLIDE_DURATION_MS, easing: EASE_OUT }
+        );
+
+        current = nextIdx;
+        startCycleBar();
       };
 
       const triggerEl = root.closest<HTMLElement>('.bento-card') ?? root;
 
+      const onEnter = () => {
+        isHovered = true;
+        progressAnim?.pause();
+      };
+
+      const onLeave = () => {
+        isHovered = false;
+        if (isVisible && !document.hidden) {
+          if (progressAnim && progressAnim.playState === 'paused') {
+            progressAnim.play();
+          } else {
+            startCycleBar();
+          }
+        }
+      };
+
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          progressAnim?.pause();
+        } else if (isVisible && !isHovered) {
+          if (progressAnim && progressAnim.playState === 'paused') {
+            progressAnim.play();
+          } else {
+            startCycleBar();
+          }
+        }
+      };
+
+      triggerEl.addEventListener('pointerenter', onEnter, { passive: true });
+      triggerEl.addEventListener('pointerleave', onLeave, { passive: true });
+      triggerEl.addEventListener('focusin', onEnter);
+      triggerEl.addEventListener('focusout', onLeave);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      let observer: IntersectionObserver | null = null;
       if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
+        observer = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                start();
+              isVisible = entry.isIntersecting;
+              if (isVisible) {
+                startCycleBar();
               } else {
-                stop();
+                cancelProgress();
               }
             });
           },
           { threshold: 0.25 }
         );
         observer.observe(triggerEl);
-        activeCleanups.push(() => {
-          observer.disconnect();
-          stop();
-        });
       } else {
-        start();
-        activeCleanups.push(stop);
+        isVisible = true;
+        startCycleBar();
       }
+
+      activeCleanups.push(() => {
+        cancelProgress();
+        observer?.disconnect();
+        triggerEl.removeEventListener('pointerenter', onEnter);
+        triggerEl.removeEventListener('pointerleave', onLeave);
+        triggerEl.removeEventListener('focusin', onEnter);
+        triggerEl.removeEventListener('focusout', onLeave);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      });
     });
   };
 
