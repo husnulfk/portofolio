@@ -1,33 +1,42 @@
-# Portofolio Husnul Fikri
+# Husnul Fikri Portfolio
 
-Website portofolio dark mode (**Simple Matte Charcoal Bento**) dibangun dengan **Astro + Tailwind CSS + Content Collections (MDX)**. Dirancang ringan untuk dibuka dari bio Instagram (mobile-first) dan memiliki tampungan terstruktur untuk proyek serta write-up CTF.
+Personal portfolio and archive for web apps, CLI tools, UI/UX studies, and CTF write-ups.
 
-## Menjalankan Lokal
+## Stack
+
+- Astro 5 with View Transitions (`ClientRouter`)
+- Tailwind CSS 4
+- Astro Content Collections (MDX)
+- Lenis smooth scroll and GSAP entrance transitions
+
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-Build produksi dan cek tipe:
+Run type checks and build for production:
 
 ```bash
 npm run check
 npm run build
 ```
 
-## Cara Mengisi Project & Write-up CTF
+## Adding Content
 
-1. **Tambah Project:**
-   Salin `_templates/project.mdx` ke `src/content/projects/nama-project.mdx` (misal `logsieve.mdx`, `self-order.mdx`, `lms.mdx`), isi frontmatter, lalu ubah `draft: false`.
-   - `status: "featured"` menampilkan project di grid bento halaman depan.
-   - `status: "published"` menampilkan project di halaman `/projects`.
-   - `status: "archive"` atau `category: "uiux"` menaruh karya di menu **Archive** (`/archive`), khusus untuk karya UI/UX lomba atau eksplorasi desain. Template siap pakai tersedia di `_templates/archive-uiux.mdx`.
-   - `bentoSpan`: `"large"` (kartu besar kiri), `"wide"` (kanan atas), atau `"compact"` (kanan bawah).
-   - Simpan screenshot project di `public/images/projects/` lalu referensikan lewat `coverImage: "/images/projects/nama.png"`.
+### Projects
 
-2. **Tambah Write-up CTF:**
-   Salin `_templates/writeup.mdx` ke `src/content/writeups/nama-challenge.mdx`, isi kategori (`Web`, `Forensics`, `Crypto`, `Pwn`, `Reverse`, `Misc`), lalu ubah `draft: false`.
+Copy `_templates/project.mdx` (or `_templates/archive-uiux.mdx` for UI/UX work) into `src/content/projects/<slug>.mdx`, fill in the frontmatter, and set `draft: false`.
 
-3. **Tambah Tautan Kontak & Sosial:**
-   Buka `src/data/site.ts` lalu isi array `links` (GitHub, LinkedIn, Instagram, Email). Tautan yang dikosongkan otomatis tidak dirender.
+- Set `status: "featured"` to show a core project on the home page.
+- Set `category: "uiux"` to list a project in the UI/UX section on the home page and under the UI/UX filter on `/projects`.
+- Save screenshots in `public/images/projects/` and reference them in `previewImages` or `coverImage`.
+
+### CTF Write-ups
+
+Copy `_templates/writeup.mdx` into `src/content/writeups/<slug>.mdx`, pick a category (`Web`, `Forensics`, `Crypto`, `Pwn`, `Reverse`, `Misc`), and set `draft: false`.
+
+### Profile & Links
+
+Edit `src/data/site.ts` to update profile details or the `links` array. Leave an `href` empty to omit that link.
