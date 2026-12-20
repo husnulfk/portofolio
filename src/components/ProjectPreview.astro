@@ -10,55 +10,58 @@ const { images, title, eager = false, class: className = '' } = Astro.props;
 const hasMultiple = images.length > 1;
 ---
 
-<div
-  class:list={['project-preview-root', className]}
-  data-flow-preview={hasMultiple ? 'true' : undefined}
-  data-slide-count={images.length}
->
-  <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
-    {
-      images.map((src, idx) => (
-        <img
-          src={src}
-          alt={hasMultiple ? `${title} preview ${idx + 1} of ${images.length}` : `${title} preview`}
-          loading={idx === 0 ? (eager ? 'eager' : 'lazy') : 'eager'}
-          fetchpriority={idx === 0 && eager ? 'high' : 'low'}
-          decoding="async"
-          data-flow-slide={idx}
-          class:list={[
-            'absolute inset-0 h-full w-full object-cover object-top will-change-transform',
-            idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
-          ]}
-        />
-      ))
-    }
-  </div>
-
-  {
-    hasMultiple && (
-      <div
-        class="mt-2 flex items-center gap-1.5 px-0.5"
-        aria-hidden="true"
-        data-flow-indicators
-      >
-        {images.map((_, idx) => (
-          <span class="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-border-strong/70">
-            <span
-              data-flow-fill={idx}
-              class="block h-full w-full origin-left rounded-full bg-accent will-change-transform"
-              style={idx === 0 ? 'transform: scaleX(1);' : 'transform: scaleX(0);'}
-            />
-          </span>
+{
+  images.length > 0 && (
+    <div
+      class:list={['project-preview-root', className]}
+      data-flow-preview={hasMultiple ? 'true' : undefined}
+      data-slide-count={images.length}
+    >
+      <div class="media-frame relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-inset">
+        {images.map((src, idx) => (
+          <img
+            src={src}
+            alt={hasMultiple ? `${title} preview ${idx + 1} of ${images.length}` : `${title} preview`}
+            width="1280"
+            height="720"
+            loading={idx === 0 ? (eager ? 'eager' : 'lazy') : 'lazy'}
+            fetchpriority={idx === 0 && eager ? 'high' : 'auto'}
+            decoding="async"
+            data-flow-slide={idx}
+            class:list={[
+              'absolute inset-0 block h-full w-full object-cover object-top will-change-transform',
+              idx === 0 ? 'z-10 opacity-100' : 'z-0 opacity-0',
+            ]}
+          />
         ))}
       </div>
-    )
-  }
-</div>
+
+      {hasMultiple && (
+        <div
+          class="mt-2 flex items-center gap-1.5 px-0.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
+          aria-hidden="true"
+          data-flow-indicators
+        >
+          {images.map((_, idx) => (
+            <span class="relative h-[2.5px] flex-1 overflow-hidden rounded-full bg-border-strong/70">
+              <span
+                data-flow-fill={idx}
+                class="block h-full w-full origin-left rounded-full bg-accent will-change-transform"
+                style={idx === 0 ? 'transform: scaleX(1);' : 'transform: scaleX(0);'}
+              />
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 <script>
   import { EASE_OUT, prefersReducedMotion, runInterruptible } from '../scripts/motion';
 
-  const SLIDE_INTERVAL_MS = 3000;
+  const INITIAL_DELAY_MS = 320;
+  const SLIDE_INTERVAL_MS = 2400;
   const SLIDE_DURATION_MS = 520;
   let activeCleanups: Array<() => void> = [];
 
@@ -79,11 +82,15 @@ const hasMultiple = images.length > 1;
       if (slides.length < 2) return;
 
       let current = 0;
-      let isVisible = false;
-      let isHovered = false;
+      let isActive = false;
+      let startTimer: number | null = null;
       let progressAnim: Animation | null = null;
 
-      const cancelProgress = () => {
+      const cancelTimers = () => {
+        if (startTimer !== null) {
+          window.clearTimeout(startTimer);
+          startTimer = null;
+        }
         if (progressAnim) {
           progressAnim.onfinish = null;
           progressAnim.cancel();
@@ -98,8 +105,8 @@ const hasMultiple = images.length > 1;
       };
 
       const startCycleBar = () => {
-        cancelProgress();
-        if (!isVisible || isHovered || document.hidden) return;
+        cancelTimers();
+        if (!isActive || document.hidden) return;
 
         syncStaticBars(current);
         const activeFill = fills[current];
@@ -111,7 +118,7 @@ const hasMultiple = images.length > 1;
         );
 
         progressAnim.onfinish = () => {
-          if (!isVisible || isHovered || document.hidden) return;
+          if (!isActive || document.hidden) return;
           advanceSlide((current + 1) % slides.length);
         };
       };
@@ -121,7 +128,6 @@ const hasMultiple = images.length > 1;
         const prevEl = slides[current];
         const nextEl = slides[nextIdx];
 
-        // Reset z-index for all non-involved slides
         slides.forEach((img, idx) => {
           if (idx !== current && idx !== nextIdx) {
             img.style.zIndex = '0';
@@ -168,73 +174,57 @@ const hasMultiple = images.length > 1;
         );
 
         current = nextIdx;
-        startCycleBar();
-      };
-
-      const triggerEl = root.closest<HTMLElement>('.bento-card') ?? root;
-
-      const onEnter = () => {
-        isHovered = true;
-        progressAnim?.pause();
-      };
-
-      const onLeave = () => {
-        isHovered = false;
-        if (isVisible && !document.hidden) {
-          if (progressAnim && progressAnim.playState === 'paused') {
-            progressAnim.play();
-          } else {
-            startCycleBar();
-          }
+        if (isActive) {
+          startCycleBar();
         }
+      };
+
+      const triggerEl =
+        root.closest<HTMLElement>('article.project-card, .bento-card, a') ?? root;
+
+      const onActivate = () => {
+        if (isActive) return;
+        isActive = true;
+        cancelTimers();
+        // Quick dwell so hover feels immediately responsive without firing on accidental pass-through
+        startTimer = window.setTimeout(() => {
+          startTimer = null;
+          if (!isActive || document.hidden) return;
+          advanceSlide((current + 1) % slides.length);
+        }, INITIAL_DELAY_MS);
+      };
+
+      const onDeactivate = () => {
+        if (!isActive) return;
+        isActive = false;
+        cancelTimers();
+        if (current !== 0) {
+          advanceSlide(0);
+        }
+        syncStaticBars(0);
+        if (fills[0]) fills[0].style.transform = 'scaleX(1)';
       };
 
       const onVisibilityChange = () => {
         if (document.hidden) {
-          progressAnim?.pause();
-        } else if (isVisible && !isHovered) {
-          if (progressAnim && progressAnim.playState === 'paused') {
-            progressAnim.play();
-          } else {
-            startCycleBar();
-          }
+          cancelTimers();
+        } else if (isActive) {
+          startCycleBar();
         }
       };
 
-      triggerEl.addEventListener('pointerenter', onEnter, { passive: true });
-      triggerEl.addEventListener('pointerleave', onLeave, { passive: true });
-      triggerEl.addEventListener('focusin', onEnter);
-      triggerEl.addEventListener('focusout', onLeave);
+      triggerEl.addEventListener('pointerenter', onActivate, { passive: true });
+      triggerEl.addEventListener('pointerleave', onDeactivate, { passive: true });
+      triggerEl.addEventListener('focusin', onActivate);
+      triggerEl.addEventListener('focusout', onDeactivate);
       document.addEventListener('visibilitychange', onVisibilityChange);
 
-      let observer: IntersectionObserver | null = null;
-      if ('IntersectionObserver' in window) {
-        observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              isVisible = entry.isIntersecting;
-              if (isVisible) {
-                startCycleBar();
-              } else {
-                cancelProgress();
-              }
-            });
-          },
-          { threshold: 0.25 }
-        );
-        observer.observe(triggerEl);
-      } else {
-        isVisible = true;
-        startCycleBar();
-      }
-
       activeCleanups.push(() => {
-        cancelProgress();
-        observer?.disconnect();
-        triggerEl.removeEventListener('pointerenter', onEnter);
-        triggerEl.removeEventListener('pointerleave', onLeave);
-        triggerEl.removeEventListener('focusin', onEnter);
-        triggerEl.removeEventListener('focusout', onLeave);
+        cancelTimers();
+        triggerEl.removeEventListener('pointerenter', onActivate);
+        triggerEl.removeEventListener('pointerleave', onDeactivate);
+        triggerEl.removeEventListener('focusin', onActivate);
+        triggerEl.removeEventListener('focusout', onDeactivate);
         document.removeEventListener('visibilitychange', onVisibilityChange);
       });
     });

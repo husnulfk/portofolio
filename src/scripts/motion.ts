@@ -242,69 +242,6 @@ export function animateCounter(
 }
 
 /**
- * 06. Performance-optimized mouse spotlight on .bento-card:
- * Caches bounding rect on pointerenter (zero reflow on pointermove) & throttles via rAF.
- */
-export function initSpotlight(): () => void {
-  if (!isFinePointer() || prefersReducedMotion()) return () => {};
-
-  const cleanups: Array<() => void> = [];
-  const cards = document.querySelectorAll<HTMLElement>('.bento-card');
-
-  cards.forEach((card) => {
-    let rect: DOMRect | null = null;
-    let rafId: number | null = null;
-    let latestX = 0;
-    let latestY = 0;
-
-    const onEnter = () => {
-      rect = card.getBoundingClientRect();
-    };
-
-    const onMove = (e: PointerEvent) => {
-      if (!rect) rect = card.getBoundingClientRect();
-      latestX = e.clientX - rect.left;
-      latestY = e.clientY - rect.top;
-      if (rafId !== null) return;
-      rafId = requestAnimationFrame(() => {
-        card.style.setProperty('--mx', `${latestX}px`);
-        card.style.setProperty('--my', `${latestY}px`);
-        rafId = null;
-      });
-    };
-
-    const onLeave = () => {
-      rect = null;
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-    };
-
-    const invalidate = () => {
-      rect = null;
-    };
-
-    card.addEventListener('pointerenter', onEnter, { passive: true });
-    card.addEventListener('pointermove', onMove, { passive: true });
-    card.addEventListener('pointerleave', onLeave, { passive: true });
-    window.addEventListener('scroll', invalidate, { passive: true });
-    window.addEventListener('resize', invalidate, { passive: true });
-
-    cleanups.push(() => {
-      onLeave();
-      card.removeEventListener('pointerenter', onEnter);
-      card.removeEventListener('pointermove', onMove);
-      card.removeEventListener('pointerleave', onLeave);
-      window.removeEventListener('scroll', invalidate);
-      window.removeEventListener('resize', invalidate);
-    });
-  });
-
-  return () => cleanups.forEach((fn) => fn());
-}
-
-/**
  * 05. Subtle magnetic buttons (max ±4px, fine pointer only, rAF-throttled, interruptible).
  */
 export function initMagnetic(): () => void {

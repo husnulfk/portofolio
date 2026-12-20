@@ -6,7 +6,7 @@ import { site } from '../data/site';
 const activeLinks = site.links.filter((link) => Boolean(link.href));
 ---
 
-<BaseLayout title="About" description={`About ${site.name} — ${site.degree}`}>
+<BaseLayout title="About" description={`About ${site.name}, ${site.degree}`}>
   <div class="mx-auto max-w-2xl">
     <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">About</h1>
 
@@ -21,67 +21,29 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
       </p>
     </div>
 
-    <section data-expand-grid class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div data-expand-card data-expanded="false" class="bento-card p-5">
-        <button
-          type="button"
-          data-expand-trigger
-          aria-expanded="false"
-          class="press-tactile flex w-full items-start justify-between gap-3 text-left focus:outline-none"
-        >
-          <div>
-            <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Education</p>
-            <p class="mt-2 text-sm font-medium text-ink-primary">Telkom University</p>
-            <p class="mt-0.5 text-sm text-ink-secondary">Information Technology · 2026</p>
-          </div>
-          <svg
-            class="expand-chevron mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        <div data-expand-body hidden class="mt-4 border-t border-border-subtle pt-3 text-sm leading-relaxed text-ink-secondary">
-          Focused on web engineering, command-line utilities, UI/UX studies, and CTF security practice.
-        </div>
+    <dl class="mt-10 grid grid-cols-1 gap-8 border-t border-border-subtle pt-8 sm:grid-cols-2">
+      <div>
+        <dt class="text-sm font-medium text-ink-primary">Education</dt>
+        <dd class="mt-2 text-sm text-ink-secondary">
+          <p class="text-ink-primary">Telkom University</p>
+          <p class="mt-0.5">Information Technology, 2026</p>
+          <p class="mt-3 leading-relaxed">
+            Focused on web engineering, command-line utilities, UI/UX studies, and CTF security practice.
+          </p>
+        </dd>
       </div>
 
-      <div data-expand-card data-expanded="false" class="bento-card p-5">
-        <button
-          type="button"
-          data-expand-trigger
-          aria-expanded="false"
-          class="press-tactile flex w-full items-start justify-between gap-3 text-left focus:outline-none"
-        >
-          <div>
-            <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Location</p>
-            <p class="mt-2 text-sm font-medium text-ink-primary">{site.location}</p>
-            <p class="mt-0.5 text-sm text-ink-secondary">WIB (UTC+7)</p>
-          </div>
-          <svg
-            class="expand-chevron mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.75"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
-        <div data-expand-body hidden class="mt-4 border-t border-border-subtle pt-3 text-sm leading-relaxed text-ink-secondary">
-          Open to discussions, collaboration, and learning opportunities across web, CLI, and design projects.
-        </div>
+      <div>
+        <dt class="text-sm font-medium text-ink-primary">Location</dt>
+        <dd class="mt-2 text-sm text-ink-secondary">
+          <p class="text-ink-primary">{site.location}</p>
+          <p class="mt-0.5 font-mono text-xs text-ink-muted">WIB (UTC+7)</p>
+          <p class="mt-3 leading-relaxed">
+            Open to discussions, collaboration, and learning opportunities across web, CLI, and design projects.
+          </p>
+        </dd>
       </div>
-    </section>
+    </dl>
 
     {
       activeLinks.length > 0 && (
@@ -95,16 +57,13 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 data-magnetic
                 data-magnetic-strength="3"
-                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary transition-colors hover:text-white"
+                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-white hover:underline"
               >
-                <SocialIcon name={link.label} class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white" />
+                <SocialIcon
+                  name={link.label}
+                  class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white"
+                />
                 <span>{link.label}</span>
-                <span
-                  class="text-xs text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
-                  aria-hidden="true"
-                >
-                  ↗
-                </span>
               </a>
             ))}
           </div>

@@ -12,7 +12,7 @@ const { label = 'Copy link' } = Astro.props;
   data-copied="false"
   data-magnetic
   data-magnetic-strength="3"
-  class="press-tactile inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+  class="press-tactile inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
 >
   <span class="relative inline-flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
     <svg
@@ -41,7 +41,7 @@ const { label = 'Copy link' } = Astro.props;
   </span>
   <span>{label}</span>
   <span class="expand-btn-extra" aria-hidden="true">
-    <span class="pl-1 text-accent">· Copied</span>
+    <span class="pl-1.5 text-accent">Copied</span>
   </span>
   <span data-copy-status class="sr-only" aria-live="polite"></span>
 </button>

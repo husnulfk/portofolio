@@ -15,7 +15,7 @@ const {
   description = site.description,
 } = Astro.props;
 
-const pageTitle = title === site.name ? `${site.name} · Portfolio` : `${title} · ${site.name}`;
+const pageTitle = title === site.name ? `${site.name}` : `${title} / ${site.name}`;
 ---
 
 <!doctype html>
@@ -59,7 +59,6 @@ const pageTitle = title === site.name ? `${site.name} · Portfolio` : `${title} 
 
     <script>
       import {
-        initSpotlight,
         initMagnetic,
         initStaticCounters,
         initExpandableCards,
@@ -100,7 +99,6 @@ const pageTitle = title === site.name ? `${site.name} · Portfolio` : `${title} 
       document.addEventListener('astro:page-load', () => {
         cleanupAll();
         motionCleanups.push(
-          initSpotlight(),
           initMagnetic(),
           initStaticCounters(),
           initExpandableCards(),

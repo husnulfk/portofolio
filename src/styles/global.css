@@ -9,7 +9,7 @@
   --color-border-strong: #333333;
   --color-ink-primary: #ededed;
   --color-ink-secondary: #9a9fa8;
-  --color-ink-muted: #6e737c;
+  --color-ink-muted: #8b919c;
   --color-accent: #ff4401;
 
   --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", Times, serif;
@@ -45,45 +45,47 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  [role="button"],
+  [role="tab"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
-/* Quiet micro-interactions & restrained modern motion (GPU-composited) */
+/* Tactile card & media surfaces (GPU-composited) */
 .bento-card {
   position: relative;
   overflow: hidden;
   background-color: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 1rem;
+  border-radius: 0.875rem;
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 200ms ease,
     background-color 200ms ease;
 }
 
-/* Tactile anodized surface sheen on desktop pointer hover */
+.media-frame img {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (hover: hover) and (pointer: fine) {
-  .bento-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 280ms ease;
-    background: radial-gradient(
-      280px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(255, 255, 255, 0.045),
-      transparent 70%
-    );
-  }
-
-  .bento-card:hover::before {
-    opacity: 1;
-  }
-
   a.bento-card:hover,
   .bento-card-interactive:hover {
     transform: translateY(-2px);
     border-color: var(--color-border-strong);
     background-color: var(--color-surface-hover);
+  }
+
+  .group:hover .media-frame img:not([data-flow-slide]) {
+    transform: scale(1.02);
   }
 }
 
@@ -292,63 +294,6 @@ a.bento-card:active {
   }
 }
 
-/* Quiet arrow micro-nudge */
-.arrow-nudge {
-  display: inline-block;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.group:hover .arrow-nudge,
-a:hover > .arrow-nudge {
-  transform: translateX(3px);
-}
-
-.terminal-cursor {
-  animation: cursor-blink 1.1s steps(2, start) infinite;
-}
-
-.terminal-dot {
-  animation: dot-pulse 2.4s ease-in-out infinite;
-}
-
-.terminal-row-idle {
-  animation: terminal-scan 5s ease-in-out infinite;
-  animation-delay: calc(var(--row-i, 0) * 1s);
-}
-
-@keyframes cursor-blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes dot-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-
-@keyframes terminal-scan {
-  0%,
-  22%,
-  100% {
-    background-color: transparent;
-    color: var(--color-ink-secondary);
-  }
-  10% {
-    background-color: rgba(255, 68, 1, 0.1);
-    color: var(--color-ink-primary);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -359,10 +304,9 @@ a:hover > .arrow-nudge {
     animation: none !important;
   }
   .bento-card,
-  .bento-card::before,
+  .media-frame img,
   a,
   button,
-  .arrow-nudge,
   .press-tactile,
   .tab-indicator,
   .morph-line,
@@ -372,11 +316,6 @@ a:hover > .arrow-nudge {
   .undo-progress {
     transition: none !important;
     transform: none !important;
-    animation: none !important;
-  }
-  .terminal-cursor,
-  .terminal-dot,
-  .terminal-row-idle {
     animation: none !important;
   }
 }

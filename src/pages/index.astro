@@ -16,6 +16,7 @@ const featuredProjects = coreProjects.filter((p) => p.data.status === 'featured'
 const displayProjects =
   featuredProjects.length > 0 ? featuredProjects.slice(0, 3) : coreProjects.slice(0, 3);
 
+const [leadProject, ...secondaryProjects] = displayProjects;
 const uiuxProjects = allProjects.filter((p) => p.data.category === 'uiux');
 
 const allWriteups = await getCollection('writeups', ({ data }) => !data.draft);
@@ -32,8 +33,8 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
 ---
 
 <BaseLayout>
-  <!-- Compact left-aligned intro strip -->
-  <section class="mb-8 sm:mb-10">
+  <!-- Left-aligned intro -->
+  <section class="mb-12 sm:mb-14">
     <h1
       data-enter
       style="--enter-delay: 0ms;"
@@ -51,125 +52,139 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
     </p>
   </section>
 
-  <!-- Balanced 2x2 Bento Grid (Row 1: LogSieve | Self Order, Row 2: Learnify LMS | CTF Write-ups) -->
-  <section aria-label="Selected work and notes" class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-    {
-      displayProjects.map((project, index) => (
-        <a
-          href={`/projects/${project.id}`}
-          data-enter
-          style={`--enter-delay: ${110 + index * 50}ms;`}
-          class="bento-card group flex flex-col p-5 sm:p-6"
-        >
-          {project.data.previewImages && project.data.previewImages.length > 0 ? (
-            <ProjectPreview
-              images={project.data.previewImages}
-              title={project.data.title}
-              eager={index < 2}
-            />
-          ) : project.data.coverImage ? (
-            <ProjectPreview
-              images={[project.data.coverImage]}
-              title={project.data.title}
-              eager={index < 2}
-            />
-          ) : (
-            project.data.previewLines &&
-            project.data.previewLines.length > 0 && (
-              <TerminalPreview lines={project.data.previewLines} />
-            )
-          )}
-
-          <div class="mt-4 flex items-baseline justify-between gap-3">
-            <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
-              {project.data.title}
-            </h2>
-            <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
-          </div>
-          <p class="mt-1 truncate text-sm text-ink-secondary">
-            {project.data.tagline ?? project.data.summary}
-          </p>
-        </a>
-      ))
-    }
-
-    <!-- Row 2 Right (50%): CTF Write-ups -->
-    <a
-      href="/writeups"
-      data-enter
-      style="--enter-delay: 260ms;"
-      class="bento-card group flex flex-col justify-between p-5 sm:p-6"
-    >
-      <div>
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
-            CTF Write-ups
-          </h2>
-          <span class="inline-flex items-center gap-1 font-mono text-xs text-ink-muted transition-colors group-hover:text-ink-primary">
-            <span>All</span>
-            <span class="arrow-nudge" aria-hidden="true">→</span>
-          </span>
-        </div>
-
-        {
-          writeupCategories.length > 0 ? (
-            <ul class="mt-4 divide-y divide-border-subtle">
-              {writeupCategories.map(([category, count]) => (
-                <li class="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm">
-                  <span class="text-ink-primary transition-colors group-hover:text-accent">{category}</span>
-                  <span class="font-mono text-xs tabular-nums text-ink-muted transition-colors group-hover:text-ink-secondary">
-                    <span data-count-to={count} data-count-pad="2">
-                      {String(count).padStart(2, '0')}
-                    </span>{' '}
-                    {count === 1 ? 'note' : 'notes'} →
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="mt-5 rounded-xl border border-dashed border-border-strong/70 bg-surface-inset px-3.5 py-3 font-mono text-xs text-ink-muted">
-              No write-ups published yet
-            </p>
-          )
-        }
-      </div>
-    </a>
-  </section>
-
-  <!-- UI/UX Section (Clean Mockup Tanpa Teks) -->
+  <!-- Selected Projects: asymmetric media-first showcase (no card chrome around text) -->
   {
-    uiuxProjects.length > 0 && (
-      <section aria-label="UI/UX Design" class="mt-10 sm:mt-12">
-        <div class="mb-4 flex items-center justify-between">
-          <h2 class="font-mono text-xs uppercase tracking-wider text-ink-muted">UI/UX Design</h2>
+    displayProjects.length > 0 && (
+      <section aria-label="Selected projects">
+        <div class="mb-5 flex items-baseline justify-between gap-4">
+          <h2 class="text-base font-medium tracking-tight text-ink-primary">Selected Projects</h2>
           <a
             href="/projects"
-            class="inline-flex min-h-[44px] items-center gap-1 font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary"
+            class="inline-flex min-h-[44px] items-center text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-ink-primary hover:underline"
           >
-            <span>All projects</span>
-            <span class="arrow-nudge" aria-hidden="true">→</span>
+            All projects
           </a>
         </div>
 
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 md:gap-5">
-          {uiuxProjects.map((project, index) => (
-            <a
-              href={`/projects/${project.id}`}
-              data-enter
-              style={`--enter-delay: ${300 + index * 50}ms;`}
-              class="bento-card group flex flex-col p-5 sm:p-6"
-            >
+        {leadProject && (
+          <a
+            href={`/projects/${leadProject.id}`}
+            class="group grid grid-cols-1 items-center gap-5 border-t border-border-subtle pt-6 md:grid-cols-12 md:gap-8"
+          >
+            <div class="md:col-span-7">
+              {leadProject.data.previewImages && leadProject.data.previewImages.length > 0 ? (
+                <ProjectPreview
+                  images={leadProject.data.previewImages}
+                  title={leadProject.data.title}
+                  eager={true}
+                />
+              ) : leadProject.data.coverImage ? (
+                <ProjectPreview
+                  images={[leadProject.data.coverImage]}
+                  title={leadProject.data.title}
+                  eager={true}
+                />
+              ) : (
+                leadProject.data.previewLines &&
+                leadProject.data.previewLines.length > 0 && (
+                  <TerminalPreview lines={leadProject.data.previewLines} />
+                )
+              )}
+            </div>
+
+            <div class="md:col-span-5">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="font-serif text-2xl tracking-[-0.015em] text-ink-primary transition-colors group-hover:text-white">
+                  {leadProject.data.title}
+                </h3>
+                <span class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
+                  {leadProject.data.year}
+                </span>
+              </div>
+              <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                {leadProject.data.tagline ?? leadProject.data.summary}
+              </p>
+              {leadProject.data.stack.length > 0 && (
+                <p class="mt-4 font-mono text-xs text-ink-muted">
+                  {leadProject.data.stack.slice(0, 4).join(', ')}
+                </p>
+              )}
+            </div>
+          </a>
+        )}
+
+        {secondaryProjects.length > 0 && (
+          <div class="mt-10 grid grid-cols-1 gap-8 border-t border-border-subtle pt-8 md:grid-cols-2 md:gap-8">
+            {secondaryProjects.map((project, index) => (
+              <a href={`/projects/${project.id}`} class="group flex flex-col">
+                {project.data.previewImages && project.data.previewImages.length > 0 ? (
+                  <ProjectPreview
+                    images={project.data.previewImages}
+                    title={project.data.title}
+                    eager={index === 0}
+                  />
+                ) : project.data.coverImage ? (
+                  <ProjectPreview
+                    images={[project.data.coverImage]}
+                    title={project.data.title}
+                    eager={index === 0}
+                  />
+                ) : (
+                  project.data.previewLines &&
+                  project.data.previewLines.length > 0 && (
+                    <TerminalPreview lines={project.data.previewLines} />
+                  )
+                )}
+
+                <div class="mt-3.5 flex items-baseline justify-between gap-3">
+                  <h3 class="text-lg font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white">
+                    {project.data.title}
+                  </h3>
+                  <span class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
+                    {project.data.year}
+                  </span>
+                </div>
+                <p class="mt-1 text-sm leading-relaxed text-ink-secondary">
+                  {project.data.tagline ?? project.data.summary}
+                </p>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  <!-- UI/UX Design: borderless framed mockups directly on canvas -->
+  {
+    uiuxProjects.length > 0 && (
+      <section aria-label="UI/UX Design" class="mt-14 border-t border-border-subtle pt-10 sm:mt-16">
+        <div class="mb-6 flex items-baseline justify-between gap-4">
+          <h2 class="text-base font-medium tracking-tight text-ink-primary">UI/UX Design</h2>
+          <a
+            href="/projects"
+            class="inline-flex min-h-[44px] items-center text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-ink-primary hover:underline"
+          >
+            View archive
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {uiuxProjects.map((project) => (
+            <a href={`/projects/${project.id}`} class="group flex flex-col">
               {project.data.previewImages && project.data.previewImages.length > 0 && (
                 <MobileMockupPreview images={project.data.previewImages} title={project.data.title} />
               )}
 
-              <div class="mt-4 flex items-baseline justify-between gap-3">
-                <h3 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+              <div class="mt-3.5 flex items-baseline justify-between gap-3">
+                <h3 class="text-base font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white">
                   {project.data.title}
                 </h3>
-                <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
+                <span class="shrink-0 font-mono text-xs tabular-nums text-ink-muted">
+                  {project.data.year}
+                </span>
               </div>
-              <p class="mt-1 truncate text-sm text-ink-secondary">
+              <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-secondary">
                 {project.data.tagline ?? project.data.summary}
               </p>
             </a>
@@ -179,13 +194,53 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
     )
   }
 
+  <!-- CTF Write-ups: full-width editorial index instead of a nested card -->
+  <section aria-label="CTF Write-ups" class="mt-14 border-t border-border-subtle pt-10 sm:mt-16">
+    <div class="mb-4 flex items-baseline justify-between gap-4">
+      <h2 class="text-base font-medium tracking-tight text-ink-primary">CTF Write-ups</h2>
+      <a
+        href="/writeups"
+        class="inline-flex min-h-[44px] items-center text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-ink-primary hover:underline"
+      >
+        All write-ups
+      </a>
+    </div>
+
+    {
+      writeupCategories.length > 0 ? (
+        <ul class="divide-y divide-border-subtle border-y border-border-subtle">
+          {writeupCategories.map(([category, count]) => (
+            <li>
+              <a
+                href="/writeups"
+                class="group flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-white"
+              >
+                <span class="text-ink-primary transition-colors group-hover:text-accent">
+                  {category}
+                </span>
+                <span class="font-mono text-xs tabular-nums text-ink-muted transition-colors group-hover:text-ink-secondary">
+                  <span data-count-to={count} data-count-pad="2">
+                    {String(count).padStart(2, '0')}
+                  </span>{' '}
+                  {count === 1 ? 'note' : 'notes'}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="py-4 font-mono text-xs text-ink-muted">No write-ups published yet.</p>
+      )
+    }
+  </section>
+
   <!-- Compact Contact Section -->
   <section id="contact" class="mt-14 border-t border-border-subtle pt-10 sm:mt-16">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="text-base font-medium tracking-tight text-ink-primary">Contact</h2>
         <p class="mt-1 text-sm text-ink-secondary">
-          {site.location} · Open to discussions, collaboration, and learning opportunities
+          {site.location}, open to discussions, collaboration, and learning opportunities.
         </p>
       </div>
 
@@ -199,16 +254,13 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 data-magnetic
                 data-magnetic-strength="3"
-                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary transition-colors hover:text-white"
+                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-white hover:underline"
               >
-                <SocialIcon name={link.label} class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white" />
+                <SocialIcon
+                  name={link.label}
+                  class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white"
+                />
                 <span>{link.label}</span>
-                <span
-                  class="text-xs text-ink-muted transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white"
-                  aria-hidden="true"
-                >
-                  ↗
-                </span>
               </a>
             ))}
           </div>
@@ -217,7 +269,7 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
             href="/about"
             class="inline-flex min-h-[44px] w-fit items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
           >
-            About Husnul →
+            About Husnul
           </a>
         )
       }

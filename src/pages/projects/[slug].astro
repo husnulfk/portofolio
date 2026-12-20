@@ -35,9 +35,8 @@ const hasUiuxShowcase = Boolean(
     </div>
 
     <header class="mt-4 border-b border-border-subtle pb-8">
-      <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
         <span class="uppercase">{project.data.category}</span>
-        <span>·</span>
         <span>{project.data.year}</span>
       </div>
 
@@ -71,7 +70,7 @@ const hasUiuxShowcase = Boolean(
                 data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
               >
-                Open Prototype →
+                Open Prototype
               </a>
             )}
             {project.data.demoUrl && (
@@ -82,7 +81,7 @@ const hasUiuxShowcase = Boolean(
                 data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
               >
-                Live Demo →
+                Live Demo
               </a>
             )}
             {project.data.repoUrl && (
@@ -93,7 +92,7 @@ const hasUiuxShowcase = Boolean(
                 data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
               >
-                Source Code →
+                Source Code
               </a>
             )}
           </div>
@@ -109,7 +108,10 @@ const hasUiuxShowcase = Boolean(
             <img
               src={project.data.editorialHeroImage}
               alt={`${project.data.title} editorial showcase`}
+              width="1280"
+              height="800"
               loading="eager"
+              fetchpriority="high"
               decoding="async"
               class="block w-full object-cover"
             />
@@ -132,6 +134,11 @@ const hasUiuxShowcase = Boolean(
             <img
               src={project.data.coverImage}
               alt={`${project.data.title} screenshot`}
+              width="1280"
+              height="720"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
               class="w-full object-cover"
             />
           </div>
@@ -142,10 +149,9 @@ const hasUiuxShowcase = Boolean(
     {/* 2. Tengah (Screen Breakdown): Horizontal raw screens + concise HTML breakdown */}
     {
       project.data.screenFlows && project.data.screenFlows.length > 0 && (
-        <section aria-label="Screen breakdown" class="mt-12 border-t border-border-subtle pt-10">
+        <section aria-label="Key User Flow" class="mt-12 border-t border-border-subtle pt-10">
           <div class="mb-6">
-            <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Screen Breakdown</p>
-            <h2 class="mt-1.5 text-xl font-medium tracking-tight text-ink-primary">
+            <h2 class="text-xl font-medium tracking-tight text-ink-primary">
               Key User Flow
             </h2>
           </div>
@@ -159,19 +165,21 @@ const hasUiuxShowcase = Boolean(
                 data-flow-title={screen.title}
                 data-flow-desc={screen.description}
                 data-flow-image={screen.image}
-                data-flow-alt={`${project.data.title} — ${screen.title}`}
-                class="bento-card flex flex-col p-3"
+                data-flow-alt={`${project.data.title}: ${screen.title}`}
+                class="flex flex-col"
               >
                 <button
                   type="button"
                   data-flow-open
                   aria-label={`Inspect ${screen.step} ${screen.title}`}
-                  class="press-tactile flex w-full flex-col text-left focus:outline-none"
+                  class="press-tactile flex w-full flex-col rounded-2xl text-left"
                 >
                   <div class="w-full overflow-hidden rounded-[1.2rem] border border-border-strong bg-surface-inset p-1.5">
                     <img
                       src={screen.image}
-                      alt={`${project.data.title} — ${screen.title}`}
+                      alt={`${project.data.title}: ${screen.title}`}
+                      width="360"
+                      height="780"
                       loading="lazy"
                       decoding="async"
                       class="block w-full rounded-[0.9rem]"
@@ -227,7 +235,7 @@ const hasUiuxShowcase = Boolean(
                 id="flow-modal-close"
                 type="button"
                 aria-label="Close expanded screen detail"
-                class="press-tactile absolute top-4 right-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-canvas/80 text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+                class="press-tactile absolute top-4 right-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border-subtle bg-canvas/80 text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
               >
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                   <line x1="6" y1="6" x2="18" y2="18" />
@@ -258,7 +266,7 @@ const hasUiuxShowcase = Boolean(
                       id="flow-modal-prev"
                       type="button"
                       aria-label="Previous screen"
-                      class="press-tactile inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-border-subtle bg-canvas px-3 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+                      class="press-tactile inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border-subtle bg-canvas px-3 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
                     >
                       <span aria-hidden="true">←</span>
                       <span>Prev</span>
@@ -267,7 +275,7 @@ const hasUiuxShowcase = Boolean(
                       id="flow-modal-next"
                       type="button"
                       aria-label="Next screen"
-                      class="press-tactile inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-border-subtle bg-canvas px-3 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+                      class="press-tactile inline-flex min-h-[44px] items-center gap-1 rounded-xl border border-border-subtle bg-canvas px-3 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
                     >
                       <span>Next</span>
                       <span aria-hidden="true">→</span>
@@ -290,12 +298,9 @@ const hasUiuxShowcase = Boolean(
       project.data.figmaEmbedUrl && (
         <section aria-label="Interactive prototype" class="mt-12 border-t border-border-subtle pt-10">
           <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Interactive Prototype</p>
-              <h2 class="mt-1 text-xl font-medium tracking-tight text-ink-primary">
-                Try the Figma Prototype
-              </h2>
-            </div>
+            <h2 class="text-xl font-medium tracking-tight text-ink-primary">
+              Figma Prototype
+            </h2>
             {project.data.prototypeUrl && (
               <a
                 href={project.data.prototypeUrl}
@@ -304,7 +309,7 @@ const hasUiuxShowcase = Boolean(
                 data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
               >
-                Open in Figma →
+                Open in Figma
               </a>
             )}
           </div>

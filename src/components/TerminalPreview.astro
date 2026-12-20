@@ -4,44 +4,27 @@ interface Props {
   class?: string;
 }
 
-// Line 0 is the command; line 1 is the highlighted finding so the card reads as a graphic.
+// Line 0 is the command; line 1 is the key output line.
 const { lines, class: className = '' } = Astro.props;
 ---
 
 <div
   class:list={[
-    'terminal-idle flex aspect-video flex-col justify-center gap-1.5 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset p-5 font-mono text-sm leading-relaxed text-ink-secondary',
+    'flex aspect-video flex-col justify-center gap-2 overflow-hidden rounded-xl border border-border-subtle bg-surface-inset px-5 py-6 font-mono text-xs leading-relaxed text-ink-secondary sm:text-sm',
     className,
   ]}
 >
-  <div class="mb-3 flex items-center justify-between" aria-hidden="true">
-    <div class="flex items-center gap-1.5">
-      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-      <span class="h-2 w-2 rounded-full bg-border-strong"></span>
-    </div>
-    <span class="flex items-center gap-1.5 text-[10px] tracking-wider text-ink-muted">
-      <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent"></span>
-      <span>RDONLY</span>
-    </span>
-  </div>
   {
     lines.slice(0, 3).map((line, idx) => (
       <p
         class:list={[
-          'truncate rounded-md px-2 py-1',
+          'truncate rounded-md px-2.5 py-1.5',
           idx === 0 && 'text-ink-primary',
-          idx === 1 && 'border-l-2 border-accent bg-accent/10 text-accent',
-          idx > 1 && 'terminal-row-idle',
+          idx === 1 && 'border border-border-strong bg-surface text-accent',
+          idx > 1 && 'text-ink-secondary',
         ]}
       >
         {line}
-        {idx === 0 && (
-          <span
-            class="terminal-cursor ml-1 inline-block h-3.5 w-1.5 bg-accent align-middle"
-            aria-hidden="true"
-          />
-        )}
       </p>
     ))
   }

@@ -30,15 +30,9 @@ const formattedDate = writeup.data.date.toISOString().slice(0, 10);
     </div>
 
     <header class="mt-4 border-b border-border-subtle pb-8">
-      <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted">
         <span class="rounded bg-surface px-2 py-0.5 text-accent">{writeup.data.category}</span>
-        {writeup.data.event && (
-          <>
-            <span>·</span>
-            <span>{writeup.data.event}</span>
-          </>
-        )}
-        <span>·</span>
+        {writeup.data.event && <span>{writeup.data.event}</span>}
         <time datetime={writeup.data.date.toISOString()}>{formattedDate}</time>
       </div>
 

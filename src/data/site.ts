@@ -11,7 +11,7 @@ export const site = {
   description:
     "Personal portfolio and project archive of Husnul Fikri, Information Technology student at Telkom University 2026.",
   location: "Bandung, Indonesia",
-  degree: "Information Technology · Telkom University (2026)",
+  degree: "Information Technology, Telkom University (2026)",
   // Fill in your real links here. Empty strings are automatically omitted so no broken links render.
   links: [
     { label: "GitHub", href: "https://github.com/husnulfk" },

@@ -52,7 +52,7 @@ const formatDate = (date: Date) =>
                   data-filter={cat}
                   data-tab-index={idx}
                   class:list={[
-                    'writeup-filter-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3.5 font-mono text-xs transition-colors',
+                    'writeup-filter-btn press-tactile relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-3.5 font-mono text-xs transition-colors',
                     cat === 'All'
                       ? 'text-ink-primary'
                       : 'text-ink-secondary hover:text-ink-primary',
@@ -79,7 +79,7 @@ const formatDate = (date: Date) =>
               type="button"
               data-sort="newest"
               aria-pressed="true"
-              class="writeup-sort-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3 font-mono text-xs text-ink-primary transition-colors"
+              class="writeup-sort-btn press-tactile relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-3 font-mono text-xs text-ink-primary transition-colors"
             >
               Newest
             </button>
@@ -87,7 +87,7 @@ const formatDate = (date: Date) =>
               type="button"
               data-sort="oldest"
               aria-pressed="false"
-              class="writeup-sort-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3 font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary"
+              class="writeup-sort-btn press-tactile relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-3 font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary"
             >
               Oldest
             </button>
@@ -131,11 +131,10 @@ const formatDate = (date: Date) =>
         </ul>
       </>
     ) : (
-      <div class="bento-card p-6 sm:p-8">
-        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Empty index</p>
-        <h2 class="mt-2 text-lg font-medium text-ink-primary">No CTF write-ups published yet</h2>
+      <div class="border-t border-border-subtle py-8">
+        <h2 class="text-lg font-medium text-ink-primary">No CTF write-ups published yet</h2>
         <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
-          Notes for Web, Forensics, Crypto, and other CTF challenges will appear here once added
+          Notes for Web, Forensics, Crypto, and other CTF challenges will appear here once added.
         </p>
       </div>
     )

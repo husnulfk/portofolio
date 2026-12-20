@@ -6,9 +6,8 @@ const year = new Date().getFullYear();
 
 <footer class="border-t border-border-subtle/80">
   <div class="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-    <p>© {year} {site.name} · {site.degree}</p>
-    <span class="inline-flex items-center gap-1.5 font-mono text-xs text-ink-secondary">
-      <span class="terminal-dot h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+    <p>© {year} {site.name}, {site.degree}</p>
+    <span class="inline-flex items-center gap-2 font-mono text-xs tabular-nums text-ink-secondary">
       <span>Bandung</span>
       <span id="live-wib-clock" aria-live="off">--:--:-- WIB</span>
     </span>
