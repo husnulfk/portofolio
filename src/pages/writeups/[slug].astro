@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyLinkButton from '../../components/CopyLinkButton.astro';
 
 export async function getStaticPaths() {
   const writeups = await getCollection('writeups', ({ data }) => !data.draft);
@@ -17,13 +18,16 @@ const formattedDate = writeup.data.date.toISOString().slice(0, 10);
 
 <BaseLayout title={writeup.data.title} description={writeup.data.summary ?? writeup.data.title}>
   <article class="mx-auto max-w-3xl">
-    <a
-      href="/writeups"
-      class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
-    >
-      <span aria-hidden="true">←</span>
-      <span>Back to Write-ups</span>
-    </a>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a
+        href="/writeups"
+        class="press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Back to Write-ups</span>
+      </a>
+      <CopyLinkButton />
+    </div>
 
     <header class="mt-4 border-b border-border-subtle pb-8">
       <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">

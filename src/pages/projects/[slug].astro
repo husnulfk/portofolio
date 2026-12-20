@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MobileMockupPreview from '../../components/MobileMockupPreview.astro';
+import CopyLinkButton from '../../components/CopyLinkButton.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -22,13 +23,16 @@ const hasUiuxShowcase = Boolean(
 
 <BaseLayout title={project.data.title} description={project.data.summary}>
   <article class:list={['mx-auto', hasUiuxShowcase ? 'max-w-4xl' : 'max-w-3xl']}>
-    <a
-      href="/projects"
-      class="inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
-    >
-      <span aria-hidden="true">←</span>
-      <span>Back to Projects</span>
-    </a>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a
+        href="/projects"
+        class="press-tactile inline-flex min-h-[44px] items-center gap-1.5 text-sm text-ink-secondary transition-colors hover:text-ink-primary"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Back to Projects</span>
+      </a>
+      <CopyLinkButton />
+    </div>
 
     <header class="mt-4 border-b border-border-subtle pb-8">
       <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-muted">
@@ -64,6 +68,7 @@ const hasUiuxShowcase = Boolean(
                 href={project.data.prototypeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
               >
                 Open Prototype →
@@ -74,6 +79,7 @@ const hasUiuxShowcase = Boolean(
                 href={project.data.demoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
               >
                 Live Demo →
@@ -84,6 +90,7 @@ const hasUiuxShowcase = Boolean(
                 href={project.data.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
               >
                 Source Code →
@@ -143,22 +150,50 @@ const hasUiuxShowcase = Boolean(
             </h2>
           </div>
 
-          <ol class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ol data-expand-grid class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {project.data.screenFlows.map((screen) => (
-              <li class="flex flex-col">
-                <div class="overflow-hidden rounded-[1.45rem] border border-border-strong bg-surface-inset p-1.5">
-                  <img
-                    src={screen.image}
-                    alt={`${project.data.title} — ${screen.title}`}
-                    loading="lazy"
-                    decoding="async"
-                    class="block w-full rounded-[1.1rem]"
-                  />
-                </div>
-                <div class="mt-3.5">
-                  <span class="font-mono text-xs text-accent">{screen.step}</span>
-                  <h3 class="mt-0.5 text-sm font-medium text-ink-primary">{screen.title}</h3>
-                  <p class="mt-1 text-xs leading-relaxed text-ink-secondary">{screen.description}</p>
+              <li
+                data-expand-card
+                data-expanded="false"
+                class="bento-card flex flex-col p-3"
+              >
+                <button
+                  type="button"
+                  data-expand-trigger
+                  aria-expanded="false"
+                  class="press-tactile flex w-full flex-col text-left focus:outline-none"
+                >
+                  <div class="w-full overflow-hidden rounded-[1.2rem] border border-border-strong bg-surface-inset p-1.5">
+                    <img
+                      src={screen.image}
+                      alt={`${project.data.title} — ${screen.title}`}
+                      loading="lazy"
+                      decoding="async"
+                      class="block w-full rounded-[0.9rem]"
+                    />
+                  </div>
+                  <div class="mt-3.5 flex items-start justify-between gap-2 px-1">
+                    <div>
+                      <span class="font-mono text-xs text-accent">{screen.step}</span>
+                      <h3 class="mt-0.5 text-sm font-medium text-ink-primary">{screen.title}</h3>
+                    </div>
+                    <svg
+                      class="expand-chevron mt-1 h-4 w-4 shrink-0 text-ink-muted"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline points="6 9 12 15 18 9" />
+                    </svg>
+                  </div>
+                </button>
+                <p class="mt-1 px-1 text-xs leading-relaxed text-ink-secondary">{screen.description}</p>
+                <div data-expand-body hidden class="mt-3 border-t border-border-subtle px-1 pt-2.5 font-mono text-[11px] text-ink-muted">
+                  Step {screen.step} · Press Esc or click to collapse
                 </div>
               </li>
             ))}
@@ -187,6 +222,7 @@ const hasUiuxShowcase = Boolean(
                 href={project.data.prototypeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-magnetic
                 class="press-tactile inline-flex min-h-[44px] items-center rounded-xl border border-border-subtle bg-surface px-4 text-sm text-ink-primary transition-colors hover:border-border-strong hover:bg-surface-hover"
               >
                 Open in Figma →

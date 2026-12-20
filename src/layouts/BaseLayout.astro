@@ -58,28 +58,27 @@ const pageTitle = title === site.name ? `${site.name} · Portfolio` : `${title} 
     <Footer />
 
     <script>
-      const initCardLight = () => {
-        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      import {
+        initSpotlight,
+        initMagnetic,
+        initStaticCounters,
+        initExpandableCards,
+        initExpandingCopyButtons,
+      } from '../scripts/motion';
 
-        document.querySelectorAll<HTMLElement>('.bento-card').forEach((card) => {
-          if (card.dataset.lightBound === 'true') return;
-          card.dataset.lightBound = 'true';
-
-          card.addEventListener('pointermove', (event) => {
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-            card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-          });
-        });
-      };
-
+      let motionCleanups: Array<() => void> = [];
       let clockTimer: number | null = null;
-      const initLiveClock = () => {
+
+      const cleanupAll = () => {
+        motionCleanups.forEach((fn) => fn());
+        motionCleanups = [];
         if (clockTimer !== null) {
           window.clearInterval(clockTimer);
           clockTimer = null;
         }
+      };
+
+      const initLiveClock = () => {
         const el = document.getElementById('live-wib-clock');
         if (!el) return;
 
@@ -99,16 +98,18 @@ const pageTitle = title === site.name ? `${site.name} · Portfolio` : `${title} 
       };
 
       document.addEventListener('astro:page-load', () => {
-        initCardLight();
+        cleanupAll();
+        motionCleanups.push(
+          initSpotlight(),
+          initMagnetic(),
+          initStaticCounters(),
+          initExpandableCards(),
+          initExpandingCopyButtons()
+        );
         initLiveClock();
       });
 
-      document.addEventListener('astro:before-swap', () => {
-        if (clockTimer !== null) {
-          window.clearInterval(clockTimer);
-          clockTimer = null;
-        }
-      });
+      document.addEventListener('astro:before-swap', cleanupAll);
     </script>
   </body>
 </html>

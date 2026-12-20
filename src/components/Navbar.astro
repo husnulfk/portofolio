@@ -35,15 +35,25 @@ function isActive(href: string): boolean {
       <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
     </a>
 
-    <!-- Desktop navigation -->
-    <nav aria-label="Primary" class="hidden items-center gap-1 sm:flex">
+    <!-- Desktop navigation with GPU sliding indicator -->
+    <nav
+      id="desktop-nav-track"
+      aria-label="Primary"
+      class="tab-track hidden items-center gap-1 sm:flex"
+    >
+      <span
+        id="desktop-nav-indicator"
+        class="tab-indicator rounded-lg border border-border-subtle bg-surface"
+        aria-hidden="true"
+      ></span>
       {
         navItems.map((item) => (
           <a
             href={item.href}
             aria-current={isActive(item.href) ? 'page' : undefined}
+            data-nav-item
             class:list={[
-              'inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm transition-colors',
+              'press-tactile relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm transition-colors',
               isActive(item.href)
                 ? 'font-medium text-ink-primary'
                 : 'text-ink-secondary hover:text-ink-primary',
@@ -55,17 +65,16 @@ function isActive(href: string): boolean {
       }
     </nav>
 
-    <!-- Mobile menu button (44px+ touch target for IG in-app browser) -->
+    <!-- Mobile menu button (44px+ touch target, single-SVG hamburger <-> X morph) -->
     <button
       id="mobile-menu-toggle"
       type="button"
       aria-expanded="false"
       aria-controls="mobile-nav-panel"
       aria-label="Toggle navigation menu"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-primary transition-colors hover:border-border-strong sm:hidden"
+      class="press-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-primary transition-colors hover:border-border-strong sm:hidden"
     >
       <svg
-        id="icon-menu-open"
         class="h-5 w-5"
         viewBox="0 0 24 24"
         fill="none"
@@ -74,19 +83,8 @@ function isActive(href: string): boolean {
         stroke-linecap="round"
         aria-hidden="true"
       >
-        <path d="M4 7h16M4 17h16" />
-      </svg>
-      <svg
-        id="icon-menu-close"
-        class="hidden h-5 w-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M6 6l12 12M18 6L6 18" />
+        <line x1="4" y1="7" x2="20" y2="7" class="morph-line morph-line-top" />
+        <line x1="4" y1="17" x2="20" y2="17" class="morph-line morph-line-bottom" />
       </svg>
     </button>
   </div>
@@ -119,43 +117,119 @@ function isActive(href: string): boolean {
 </header>
 
 <script>
-  const initMobileMenu = () => {
+  import { EASE_OUT, isFinePointer, moveTabIndicator, prefersReducedMotion, runInterruptible } from '../scripts/motion';
+
+  let navCleanups: Array<() => void> = [];
+
+  const cleanupNav = () => {
+    navCleanups.forEach((fn) => fn());
+    navCleanups = [];
+  };
+
+  const initNavbar = () => {
+    cleanupNav();
+
+    // Desktop sliding tab indicator (02 + 12 interruptible)
+    const track = document.getElementById('desktop-nav-track');
+    const indicator = document.getElementById('desktop-nav-indicator');
+    if (track && indicator) {
+      const links = Array.from(track.querySelectorAll<HTMLAnchorElement>('[data-nav-item]'));
+      const activeLink = links.find((a) => a.getAttribute('aria-current') === 'page') ?? null;
+
+      const syncActive = (animate: boolean) => {
+        if (activeLink) {
+          moveTabIndicator(indicator, activeLink, track, animate);
+        } else {
+          indicator.style.opacity = '0';
+        }
+      };
+
+      requestAnimationFrame(() => syncActive(false));
+
+      const onResize = () => syncActive(false);
+      window.addEventListener('resize', onResize, { passive: true });
+      navCleanups.push(() => window.removeEventListener('resize', onResize));
+
+      if (isFinePointer()) {
+        links.forEach((link) => {
+          const onEnter = () => moveTabIndicator(indicator, link, track, true);
+          link.addEventListener('pointerenter', onEnter, { passive: true });
+          navCleanups.push(() => link.removeEventListener('pointerenter', onEnter));
+        });
+
+        const onLeave = () => syncActive(true);
+        track.addEventListener('pointerleave', onLeave, { passive: true });
+        navCleanups.push(() => track.removeEventListener('pointerleave', onLeave));
+      }
+    }
+
+    // Mobile drawer with single-SVG morphing icon (07) & interruptible open/close (12)
     const toggleBtn = document.getElementById('mobile-menu-toggle');
     const panel = document.getElementById('mobile-nav-panel');
-    const iconOpen = document.getElementById('icon-menu-open');
-    const iconClose = document.getElementById('icon-menu-close');
+    if (!toggleBtn || !panel) return;
 
-    if (!toggleBtn || !panel || !iconOpen || !iconClose) return;
-    if (toggleBtn.dataset.bound === 'true') return;
-    toggleBtn.dataset.bound = 'true';
+    let isOpen = false;
 
     const closeMenu = () => {
-      panel.classList.add('hidden');
-      iconOpen.classList.remove('hidden');
-      iconClose.classList.add('hidden');
+      if (!isOpen) return;
+      isOpen = false;
       toggleBtn.setAttribute('aria-expanded', 'false');
+      if (prefersReducedMotion()) {
+        panel.classList.add('hidden');
+        return;
+      }
+      const anim = runInterruptible(
+        panel,
+        'mobile-drawer',
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          { opacity: 0, transform: 'translate3d(0, -6px, 0)' },
+        ],
+        { duration: 150, easing: EASE_OUT }
+      );
+      if (anim) {
+        anim.addEventListener('finish', () => {
+          if (!isOpen) panel.classList.add('hidden');
+        }, { once: true });
+      } else {
+        panel.classList.add('hidden');
+      }
     };
 
-    toggleBtn.addEventListener('click', () => {
-      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-      if (expanded) {
-        closeMenu();
-      } else {
-        panel.classList.remove('hidden');
-        iconOpen.classList.add('hidden');
-        iconClose.classList.remove('hidden');
-        toggleBtn.setAttribute('aria-expanded', 'true');
-      }
+    const openMenu = () => {
+      if (isOpen) return;
+      isOpen = true;
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      panel.classList.remove('hidden');
+      runInterruptible(
+        panel,
+        'mobile-drawer',
+        [
+          { opacity: 0, transform: 'translate3d(0, -6px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: 200, easing: EASE_OUT }
+      );
+    };
+
+    const onToggle = () => (isOpen ? closeMenu() : openMenu());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeMenu();
+    };
+
+    toggleBtn.addEventListener('click', onToggle);
+    document.addEventListener('keydown', onKeyDown);
+    navCleanups.push(() => {
+      toggleBtn.removeEventListener('click', onToggle);
+      document.removeEventListener('keydown', onKeyDown);
     });
 
     panel.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', closeMenu);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMenu();
+      navCleanups.push(() => link.removeEventListener('click', closeMenu));
     });
   };
 
-  document.addEventListener('astro:page-load', initMobileMenu);
+  document.addEventListener('astro:page-load', initNavbar);
+  document.addEventListener('astro:before-swap', cleanupNav);
 </script>

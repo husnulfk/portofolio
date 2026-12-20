@@ -87,10 +87,155 @@
   }
 }
 
-/* Tactile thumb/click press feedback (mobile & desktop) */
-a.bento-card:active,
-.press-tactile:active {
+/* 01. Tactile button & card press feedback (mobile & desktop, 90ms GPU) */
+a.bento-card:active {
   transform: scale(0.988);
+  transition-duration: 90ms;
+}
+
+.press-tactile {
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.press-tactile:active {
+  transform: translateY(1px) scale(0.975);
+  transition-duration: 90ms;
+}
+
+/* 02. GPU-composited sliding tab indicator */
+.tab-track {
+  position: relative;
+}
+
+.tab-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform-origin: left top;
+  opacity: 0;
+  z-index: 0;
+  will-change: transform;
+}
+
+/* 04. Expanding cards (FLIP-driven grid span + subtle border highlight) */
+[data-expand-card] {
+  will-change: transform;
+}
+
+[data-expand-card][data-expanded="true"] {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-surface-hover);
+}
+
+@media (min-width: 640px) {
+  [data-expand-card][data-expanded="true"] {
+    grid-column: span 2 / span 2;
+  }
+}
+
+[data-expand-card] .expand-chevron {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-expand-card][data-expanded="true"] .expand-chevron {
+  transform: rotate(180deg);
+}
+
+/* 07. Icon morphing: single-SVG hamburger <-> X */
+.morph-line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[aria-expanded="true"] .morph-line-top {
+  transform: translateY(5px) rotate(45deg);
+}
+
+[aria-expanded="true"] .morph-line-bottom {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* 07 & 08. Expanding copy button with icon morphing */
+.expand-btn-extra {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition: grid-template-columns 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.expand-btn-extra > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+[data-copy-btn][data-copied="true"] {
+  border-color: rgba(255, 68, 1, 0.55);
+  color: var(--color-ink-primary);
+}
+
+[data-copy-btn][data-copied="true"] .expand-btn-extra {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+
+[data-copy-btn] .copy-icon-link,
+[data-copy-btn] .copy-icon-check {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  transform-origin: center;
+}
+
+[data-copy-btn] .copy-icon-check {
+  opacity: 0;
+  transform: scale(0.5) rotate(-25deg);
+}
+
+[data-copy-btn][data-copied="true"] .copy-icon-link {
+  opacity: 0;
+  transform: scale(0.5) rotate(25deg);
+}
+
+[data-copy-btn][data-copied="true"] .copy-icon-check {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* 11. Drag and drop states */
+.drag-card-dragging {
+  z-index: 30;
+  border-color: rgba(255, 68, 1, 0.65) !important;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+/* 13. Animated undo toast + GPU scaleX progress bar */
+.undo-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+.undo-toast[data-open="true"] {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.undo-progress {
+  transform-origin: left center;
+  will-change: transform;
 }
 
 /* Single orchestrated first-paint entrance (never scroll-triggered) */
@@ -178,7 +323,14 @@ a:hover > .arrow-nudge {
   .bento-card::before,
   a,
   button,
-  .arrow-nudge {
+  .arrow-nudge,
+  .press-tactile,
+  .tab-indicator,
+  .morph-line,
+  .expand-btn-extra,
+  .expand-chevron,
+  .undo-toast,
+  .undo-progress {
     transition: none !important;
     transform: none !important;
     animation: none !important;

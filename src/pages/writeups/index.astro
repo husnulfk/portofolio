@@ -13,42 +13,97 @@ const formatDate = (date: Date) =>
 ---
 
 <BaseLayout title="Write-ups" description="CTF challenge notes and technical write-ups by Husnul Fikri.">
-  <section class="mb-8">
-    <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">CTF Write-ups</h1>
-    <p class="mt-2 max-w-2xl text-base text-ink-secondary">
-      Challenge notes, walkthroughs, and takeaways from practice and competitions
+  <section class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">CTF Write-ups</h1>
+      <p class="mt-2 max-w-2xl text-base text-ink-secondary">
+        Challenge notes, walkthroughs, and takeaways from practice and competitions
+      </p>
+    </div>
+    <p class="font-mono text-xs tabular-nums text-ink-muted" aria-live="polite">
+      <span id="writeups-visible-count" data-count-to={writeups.length} data-count-pad="2">
+        {String(writeups.length).padStart(2, '0')}
+      </span>{' '}
+      notes
     </p>
   </section>
 
   {
     writeups.length > 0 ? (
       <>
-        {categories.length > 2 && (
-          <div
-            role="group"
-            aria-label="Filter write-ups by category"
-            class="mb-6 flex flex-wrap gap-2"
-          >
-            {categories.map((cat) => (
-              <button
-                type="button"
-                data-filter={cat}
-                class:list={[
-                  'writeup-filter-btn inline-flex min-h-[44px] items-center rounded-xl border px-3.5 font-mono text-xs transition-colors',
-                  cat === 'All'
-                    ? 'border-accent/60 bg-surface text-ink-primary'
-                    : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink-primary',
-                ]}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          {categories.length > 2 && (
+            <div
+              id="writeups-filter-track"
+              role="tablist"
+              aria-label="Filter write-ups by category"
+              class="tab-track inline-flex flex-wrap gap-1 rounded-xl border border-border-subtle bg-canvas p-1"
+            >
+              <span
+                id="writeups-filter-indicator"
+                class="tab-indicator rounded-lg border border-accent/60 bg-surface"
+                aria-hidden="true"
+              ></span>
+              {categories.map((cat, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={cat === 'All' ? 'true' : 'false'}
+                  data-filter={cat}
+                  data-tab-index={idx}
+                  class:list={[
+                    'writeup-filter-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3.5 font-mono text-xs transition-colors',
+                    cat === 'All'
+                      ? 'text-ink-primary'
+                      : 'text-ink-secondary hover:text-ink-primary',
+                  ]}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
 
-        <ul class="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+          <div
+            id="writeups-sort-track"
+            role="group"
+            aria-label="Sort write-ups by date"
+            class="tab-track inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-canvas p-1"
+          >
+            <span
+              id="writeups-sort-indicator"
+              class="tab-indicator rounded-lg border border-border-strong bg-surface"
+              aria-hidden="true"
+            ></span>
+            <button
+              type="button"
+              data-sort="newest"
+              aria-pressed="true"
+              class="writeup-sort-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3 font-mono text-xs text-ink-primary transition-colors"
+            >
+              Newest
+            </button>
+            <button
+              type="button"
+              data-sort="oldest"
+              aria-pressed="false"
+              class="writeup-sort-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3 font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary"
+            >
+              Oldest
+            </button>
+          </div>
+        </div>
+
+        <ul
+          id="writeups-list"
+          class="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface"
+        >
           {writeups.map((item) => (
-            <li data-category={item.data.category} class="writeup-row">
+            <li
+              data-category={item.data.category}
+              data-date={item.data.date.getTime()}
+              class="writeup-row"
+            >
               <a
                 href={`/writeups/${item.id}`}
                 class="group flex min-h-[60px] flex-col justify-between gap-2 px-5 py-4 transition-colors hover:bg-surface-hover sm:flex-row sm:items-center sm:gap-4"
@@ -88,33 +143,131 @@ const formatDate = (date: Date) =>
 </BaseLayout>
 
 <script>
-  const initWriteupFilters = () => {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('.writeup-filter-btn');
-    const rows = document.querySelectorAll<HTMLElement>('.writeup-row');
+  import {
+    EASE_OUT,
+    animateCounter,
+    animateSlideDirection,
+    flipElements,
+    moveTabIndicator,
+  } from '../../scripts/motion';
 
-    buttons.forEach((btn) => {
-      if (btn.dataset.bound === 'true') return;
-      btn.dataset.bound = 'true';
+  let writeupCleanups: Array<() => void> = [];
 
-      btn.addEventListener('click', () => {
-        const selected = btn.dataset.filter ?? 'All';
-        buttons.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('border-accent/60', active);
-          b.classList.toggle('bg-surface', active);
-          b.classList.toggle('text-ink-primary', active);
-          b.classList.toggle('border-border-subtle', !active);
-          b.classList.toggle('bg-canvas', !active);
-          b.classList.toggle('text-ink-secondary', !active);
+  const cleanupWriteups = () => {
+    writeupCleanups.forEach((fn) => fn());
+    writeupCleanups = [];
+  };
+
+  const initWriteupsPage = () => {
+    cleanupWriteups();
+
+    const list = document.getElementById('writeups-list');
+    if (!list) return;
+
+    const filterTrack = document.getElementById('writeups-filter-track');
+    const filterIndicator = document.getElementById('writeups-filter-indicator');
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.writeup-filter-btn'));
+
+    const sortTrack = document.getElementById('writeups-sort-track');
+    const sortIndicator = document.getElementById('writeups-sort-indicator');
+    const sortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.writeup-sort-btn'));
+
+    const countEl = document.getElementById('writeups-visible-count');
+    const getRows = () => Array.from(list.querySelectorAll<HTMLElement>('.writeup-row'));
+
+    let activeFilter = 'All';
+    let activeFilterIdx = 0;
+    let activeSort = 'newest';
+
+    const syncIndicators = (animate: boolean) => {
+      const actF = filterBtns.find((b) => b.dataset.filter === activeFilter);
+      if (actF && filterTrack && filterIndicator) {
+        moveTabIndicator(filterIndicator, actF, filterTrack, animate);
+      }
+      const actS = sortBtns.find((b) => b.dataset.sort === activeSort);
+      if (actS && sortTrack && sortIndicator) {
+        moveTabIndicator(sortIndicator, actS, sortTrack, animate);
+      }
+    };
+
+    requestAnimationFrame(() => syncIndicators(false));
+    const onResize = () => syncIndicators(false);
+    window.addEventListener('resize', onResize, { passive: true });
+    writeupCleanups.push(() => window.removeEventListener('resize', onResize));
+
+    // 02 + 03 + 09 + 12: Filter tabs with sliding indicator & directional slide
+    filterBtns.forEach((btn) => {
+      const onClick = () => {
+        const nextFilter = btn.dataset.filter ?? 'All';
+        const nextIdx = Number(btn.dataset.tabIndex ?? '0');
+        if (nextFilter === activeFilter) return;
+
+        const direction: 1 | -1 = nextIdx >= activeFilterIdx ? 1 : -1;
+        activeFilter = nextFilter;
+        activeFilterIdx = nextIdx;
+
+        filterBtns.forEach((b) => {
+          const isAct = b === btn;
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          b.classList.toggle('text-ink-primary', isAct);
+          b.classList.toggle('text-ink-secondary', !isAct);
         });
+        syncIndicators(true);
 
+        const rows = getRows();
+        const visible: HTMLElement[] = [];
         rows.forEach((row) => {
-          const match = selected === 'All' || row.dataset.category === selected;
+          const match = activeFilter === 'All' || row.dataset.category === activeFilter;
           row.classList.toggle('hidden', !match);
+          if (match) visible.push(row);
         });
-      });
+
+        animateSlideDirection(visible, direction, { distance: 14, duration: 220, stagger: 18 });
+        if (countEl) {
+          animateCounter(countEl, visible.length, { duration: 340, pad: 2 });
+        }
+      };
+
+      btn.addEventListener('click', onClick);
+      writeupCleanups.push(() => btn.removeEventListener('click', onClick));
+    });
+
+    // 10 + 12: Animated FLIP sorting
+    sortBtns.forEach((btn) => {
+      const onClick = () => {
+        const nextSort = btn.dataset.sort ?? 'newest';
+        if (nextSort === activeSort) return;
+        activeSort = nextSort;
+
+        sortBtns.forEach((b) => {
+          const isAct = b === btn;
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          b.classList.toggle('text-ink-primary', isAct);
+          b.classList.toggle('text-ink-muted', !isAct);
+        });
+        syncIndicators(true);
+
+        const rows = getRows();
+        const sorted = [...rows].sort((a, b) => {
+          const da = Number(a.dataset.date ?? 0);
+          const db = Number(b.dataset.date ?? 0);
+          return activeSort === 'newest' ? db - da : da - db;
+        });
+
+        flipElements(
+          rows,
+          () => {
+            sorted.forEach((row) => list.appendChild(row));
+          },
+          { duration: 300, easing: EASE_OUT }
+        );
+      };
+
+      btn.addEventListener('click', onClick);
+      writeupCleanups.push(() => btn.removeEventListener('click', onClick));
     });
   };
 
-  document.addEventListener('astro:page-load', initWriteupFilters);
+  document.addEventListener('astro:page-load', initWriteupsPage);
+  document.addEventListener('astro:before-swap', cleanupWriteups);
 </script>

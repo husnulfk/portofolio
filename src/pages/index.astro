@@ -118,7 +118,10 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 <li class="flex min-h-[44px] items-center justify-between gap-3 py-2 text-sm">
                   <span class="text-ink-primary transition-colors group-hover:text-accent">{category}</span>
                   <span class="font-mono text-xs tabular-nums text-ink-muted transition-colors group-hover:text-ink-secondary">
-                    {String(count).padStart(2, '0')} {count === 1 ? 'note' : 'notes'} →
+                    <span data-count-to={count} data-count-pad="2">
+                      {String(count).padStart(2, '0')}
+                    </span>{' '}
+                    {count === 1 ? 'note' : 'notes'} →
                   </span>
                 </li>
               ))}
@@ -194,7 +197,9 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 href={link.href}
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                class="group inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-white"
+                data-magnetic
+                data-magnetic-strength="3"
+                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary transition-colors hover:text-white"
               >
                 <SocialIcon name={link.label} class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white" />
                 <span>{link.label}</span>

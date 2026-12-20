@@ -15,37 +15,93 @@ const filters = [
   { id: 'cli', label: 'CLI' },
   { id: 'uiux', label: 'UI/UX' },
 ];
+
+const sorts = [
+  { id: 'default', label: 'Default' },
+  { id: 'year', label: 'Year' },
+  { id: 'title', label: 'A–Z' },
+];
 ---
 
 <BaseLayout title="Projects" description="Selected web apps, CLI tools, and UI/UX work by Husnul Fikri.">
-  <section class="mb-8">
-    <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">Projects</h1>
-    <p class="mt-2 max-w-2xl text-base text-ink-secondary">
-      Web applications, command-line tools, and UI/UX explorations
+  <section class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl tracking-[-0.02em] text-ink-primary sm:text-4xl">Projects</h1>
+      <p class="mt-2 max-w-2xl text-base text-ink-secondary">
+        Web applications, command-line tools, and UI/UX explorations
+      </p>
+    </div>
+    <p class="font-mono text-xs tabular-nums text-ink-muted" aria-live="polite">
+      <span id="projects-visible-count" data-count-to={allProjects.length} data-count-pad="2">
+        {String(allProjects.length).padStart(2, '0')}
+      </span>{' '}
+      projects
     </p>
   </section>
 
-  <div
-    role="group"
-    aria-label="Filter projects by category"
-    class="mb-6 flex flex-wrap gap-2"
-  >
-    {
-      filters.map((filter) => (
-        <button
-          type="button"
-          data-filter={filter.id}
-          class:list={[
-            'project-filter-btn inline-flex min-h-[44px] items-center rounded-xl border px-3.5 font-mono text-xs tracking-wider transition-colors',
-            filter.id === 'all'
-              ? 'border-accent/60 bg-surface text-ink-primary'
-              : 'border-border-subtle bg-canvas text-ink-secondary hover:border-border-strong hover:text-ink-primary',
-          ]}
-        >
-          {filter.label}
-        </button>
-      ))
-    }
+  <!-- Filter & Sort Bar with GPU Sliding Tab Indicators (02) -->
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div
+      id="projects-filter-track"
+      role="tablist"
+      aria-label="Filter projects by category"
+      class="tab-track inline-flex flex-wrap gap-1 rounded-xl border border-border-subtle bg-canvas p-1"
+    >
+      <span
+        id="projects-filter-indicator"
+        class="tab-indicator rounded-lg border border-accent/60 bg-surface"
+        aria-hidden="true"
+      ></span>
+      {
+        filters.map((filter, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filter.id === 'all' ? 'true' : 'false'}
+            data-filter={filter.id}
+            data-tab-index={idx}
+            class:list={[
+              'project-filter-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3.5 font-mono text-xs tracking-wider transition-colors',
+              filter.id === 'all'
+                ? 'text-ink-primary'
+                : 'text-ink-secondary hover:text-ink-primary',
+            ]}
+          >
+            {filter.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <div
+      id="projects-sort-track"
+      role="group"
+      aria-label="Sort projects"
+      class="tab-track inline-flex items-center gap-1 rounded-xl border border-border-subtle bg-canvas p-1"
+    >
+      <span
+        id="projects-sort-indicator"
+        class="tab-indicator rounded-lg border border-border-strong bg-surface"
+        aria-hidden="true"
+      ></span>
+      {
+        sorts.map((sort) => (
+          <button
+            type="button"
+            data-sort={sort.id}
+            aria-pressed={sort.id === 'default' ? 'true' : 'false'}
+            class:list={[
+              'project-sort-btn press-tactile relative z-10 inline-flex min-h-[40px] items-center rounded-lg px-3 font-mono text-xs transition-colors',
+              sort.id === 'default'
+                ? 'text-ink-primary'
+                : 'text-ink-muted hover:text-ink-primary',
+            ]}
+          >
+            {sort.label}
+          </button>
+        ))
+      }
+    </div>
   </div>
 
   {
@@ -53,46 +109,75 @@ const filters = [
       <>
         <div id="projects-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {allProjects.map((project) => (
-            <a
-              href={`/projects/${project.id}`}
+            <article
+              data-id={project.id}
               data-category={project.data.category}
-              class="bento-card project-card group flex flex-col p-5 sm:p-6"
+              data-order={project.data.order}
+              data-year={project.data.year}
+              data-title={project.data.title.toLowerCase()}
+              class="bento-card bento-card-interactive project-card group flex flex-col p-5 sm:p-6"
             >
-              {project.data.category === 'uiux' &&
-              project.data.previewImages &&
-              project.data.previewImages.length > 0 ? (
-                <MobileMockupPreview images={project.data.previewImages} title={project.data.title} />
-              ) : project.data.previewImages && project.data.previewImages.length > 0 ? (
-                <ProjectPreview images={project.data.previewImages} title={project.data.title} />
-              ) : project.data.coverImage ? (
-                <ProjectPreview images={[project.data.coverImage]} title={project.data.title} />
-              ) : (
-                project.data.previewLines &&
-                project.data.previewLines.length > 0 && (
-                  <TerminalPreview lines={project.data.previewLines} />
-                )
-              )}
+              <a href={`/projects/${project.id}`} class="block focus:outline-none">
+                {project.data.category === 'uiux' &&
+                project.data.previewImages &&
+                project.data.previewImages.length > 0 ? (
+                  <MobileMockupPreview images={project.data.previewImages} title={project.data.title} />
+                ) : project.data.previewImages && project.data.previewImages.length > 0 ? (
+                  <ProjectPreview images={project.data.previewImages} title={project.data.title} />
+                ) : project.data.coverImage ? (
+                  <ProjectPreview images={[project.data.coverImage]} title={project.data.title} />
+                ) : (
+                  project.data.previewLines &&
+                  project.data.previewLines.length > 0 && (
+                    <TerminalPreview lines={project.data.previewLines} />
+                  )
+                )}
+              </a>
 
-              <div class="mt-4 flex items-baseline justify-between gap-3">
-                <h2 class="text-lg font-medium tracking-tight text-ink-primary group-hover:text-white">
+              <div class="mt-4 flex items-center justify-between gap-2">
+                <a
+                  href={`/projects/${project.id}`}
+                  class="min-w-0 flex-1 text-lg font-medium tracking-tight text-ink-primary group-hover:text-white"
+                >
                   {project.data.title}
-                </h2>
-                <span class="shrink-0 font-mono text-xs text-ink-muted">{project.data.year}</span>
-              </div>
-              <p class="mt-1 truncate text-sm text-ink-secondary">
-                {project.data.tagline ?? project.data.summary}
-              </p>
-
-              {project.data.stack.length > 0 && (
-                <div class="mt-5 flex flex-wrap gap-1.5">
-                  {project.data.stack.map((tech) => (
-                    <span class="rounded-md border border-border-subtle bg-surface-inset px-2 py-0.5 font-mono text-xs text-ink-secondary">
-                      {tech}
-                    </span>
-                  ))}
+                </a>
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <span class="font-mono text-xs text-ink-muted">{project.data.year}</span>
+                  <button
+                    type="button"
+                    data-drag-handle
+                    aria-label={`Reorder ${project.data.title} (drag or use arrow keys)`}
+                    title="Drag or use arrow keys to reorder"
+                    class="press-tactile inline-flex h-8 w-8 cursor-grab items-center justify-center rounded-lg border border-transparent text-ink-muted transition-colors hover:border-border-subtle hover:bg-surface-inset hover:text-ink-primary active:cursor-grabbing"
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <circle cx="5.5" cy="4.5" r="1.15" />
+                      <circle cx="10.5" cy="4.5" r="1.15" />
+                      <circle cx="5.5" cy="8" r="1.15" />
+                      <circle cx="10.5" cy="8" r="1.15" />
+                      <circle cx="5.5" cy="11.5" r="1.15" />
+                      <circle cx="10.5" cy="11.5" r="1.15" />
+                    </svg>
+                  </button>
                 </div>
-              )}
-            </a>
+              </div>
+
+              <a href={`/projects/${project.id}`} class="mt-1 block">
+                <p class="truncate text-sm text-ink-secondary">
+                  {project.data.tagline ?? project.data.summary}
+                </p>
+
+                {project.data.stack.length > 0 && (
+                  <div class="mt-5 flex flex-wrap gap-1.5">
+                    {project.data.stack.map((tech) => (
+                      <span class="rounded-md border border-border-subtle bg-surface-inset px-2 py-0.5 font-mono text-xs text-ink-secondary">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </a>
+            </article>
           ))}
         </div>
 
@@ -102,6 +187,31 @@ const filters = [
           <p class="mt-1.5 max-w-xl text-sm leading-relaxed text-ink-secondary">
             Entries added under this category will appear here automatically
           </p>
+        </div>
+
+        <!-- 13. Animated Undo Toast -->
+        <div
+          id="projects-undo-toast"
+          role="status"
+          aria-live="polite"
+          data-open="false"
+          class="undo-toast w-72 overflow-hidden rounded-xl border border-border-strong bg-surface shadow-2xl"
+        >
+          <div class="flex items-center justify-between gap-3 px-4 py-3">
+            <span id="projects-undo-msg" class="text-xs font-medium text-ink-primary">
+              Order updated
+            </span>
+            <button
+              id="projects-undo-btn"
+              type="button"
+              class="press-tactile rounded-lg border border-accent/60 bg-accent/15 px-2.5 py-1 font-mono text-xs font-medium text-accent transition-colors hover:bg-accent hover:text-canvas"
+            >
+              Undo
+            </button>
+          </div>
+          <div class="h-0.5 w-full bg-border-subtle">
+            <div id="projects-undo-bar" class="undo-progress h-full w-full bg-accent"></div>
+          </div>
         </div>
       </>
     ) : (
@@ -117,40 +227,417 @@ const filters = [
 </BaseLayout>
 
 <script>
-  const initProjectFilters = () => {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter-btn');
-    const cards = document.querySelectorAll<HTMLElement>('.project-card');
-    const emptyState = document.getElementById('projects-empty-filter');
+  import {
+    EASE_OUT,
+    animateCounter,
+    animateSlideDirection,
+    flipElements,
+    moveTabIndicator,
+    prefersReducedMotion,
+    runInterruptible,
+  } from '../../scripts/motion';
 
-    buttons.forEach((btn) => {
-      if (btn.dataset.bound === 'true') return;
-      btn.dataset.bound = 'true';
+  const ORDER_STORAGE_KEY = 'portfolio-projects-order-v1';
+  let pageCleanups: Array<() => void> = [];
 
-      btn.addEventListener('click', () => {
-        const selected = btn.dataset.filter ?? 'all';
-        buttons.forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle('border-accent/60', active);
-          b.classList.toggle('bg-surface', active);
-          b.classList.toggle('text-ink-primary', active);
-          b.classList.toggle('border-border-subtle', !active);
-          b.classList.toggle('bg-canvas', !active);
-          b.classList.toggle('text-ink-secondary', !active);
-        });
-
-        let visibleCount = 0;
-        cards.forEach((card) => {
-          const match = selected === 'all' || card.dataset.category === selected;
-          card.classList.toggle('hidden', !match);
-          if (match) visibleCount += 1;
-        });
-
-        if (emptyState) {
-          emptyState.classList.toggle('hidden', visibleCount > 0);
-        }
-      });
-    });
+  const cleanupProjects = () => {
+    pageCleanups.forEach((fn) => fn());
+    pageCleanups = [];
   };
 
-  document.addEventListener('astro:page-load', initProjectFilters);
+  const initProjectsPage = () => {
+    cleanupProjects();
+
+    const grid = document.getElementById('projects-grid');
+    if (!grid) return;
+
+    const filterTrack = document.getElementById('projects-filter-track');
+    const filterIndicator = document.getElementById('projects-filter-indicator');
+    const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.project-filter-btn'));
+
+    const sortTrack = document.getElementById('projects-sort-track');
+    const sortIndicator = document.getElementById('projects-sort-indicator');
+    const sortBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.project-sort-btn'));
+
+    const countEl = document.getElementById('projects-visible-count');
+    const emptyState = document.getElementById('projects-empty-filter');
+
+    const undoToast = document.getElementById('projects-undo-toast');
+    const undoMsg = document.getElementById('projects-undo-msg');
+    const undoBtn = document.getElementById('projects-undo-btn');
+    const undoBar = document.getElementById('projects-undo-bar');
+
+    const getCards = () => Array.from(grid.querySelectorAll<HTMLElement>('.project-card'));
+
+    // Restore custom drag order from sessionStorage if present
+    try {
+      const saved = sessionStorage.getItem(ORDER_STORAGE_KEY);
+      if (saved) {
+        const ids: string[] = JSON.parse(saved);
+        const byId = new Map(getCards().map((c) => [c.dataset.id ?? '', c]));
+        ids.forEach((id) => {
+          const el = byId.get(id);
+          if (el) grid.appendChild(el);
+        });
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    let activeFilter = 'all';
+    let activeFilterIdx = 0;
+    let activeSort = 'default';
+
+    // 13. Animated Undo state
+    let undoSnapshot: { ids: string[]; sort: string } | null = null;
+    let undoTimer: number | null = null;
+    let undoBarAnim: Animation | null = null;
+
+    const hideUndo = () => {
+      if (undoTimer !== null) {
+        window.clearTimeout(undoTimer);
+        undoTimer = null;
+      }
+      undoBarAnim?.cancel();
+      undoBarAnim = null;
+      if (undoToast) undoToast.dataset.open = 'false';
+    };
+
+    const showUndo = (message: string, snapshot: { ids: string[]; sort: string }) => {
+      undoSnapshot = snapshot;
+      if (!undoToast || !undoMsg || !undoBar) return;
+
+      if (undoTimer !== null) window.clearTimeout(undoTimer);
+      undoBarAnim?.cancel();
+
+      undoMsg.textContent = message;
+      undoToast.dataset.open = 'true';
+
+      const DURATION = 5000;
+      if (!prefersReducedMotion()) {
+        undoBarAnim = undoBar.animate(
+          [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+          { duration: DURATION, easing: 'linear', fill: 'forwards' }
+        );
+      }
+
+      undoTimer = window.setTimeout(() => {
+        hideUndo();
+      }, DURATION);
+    };
+
+    const saveOrder = () => {
+      try {
+        const ids = getCards().map((c) => c.dataset.id ?? '');
+        sessionStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(ids));
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    const syncIndicators = (animate: boolean) => {
+      const activeF = filterBtns.find((b) => b.dataset.filter === activeFilter);
+      if (activeF && filterTrack && filterIndicator) {
+        moveTabIndicator(filterIndicator, activeF, filterTrack, animate);
+      }
+      const activeS = sortBtns.find((b) => b.dataset.sort === activeSort);
+      if (activeS && sortTrack && sortIndicator) {
+        moveTabIndicator(sortIndicator, activeS, sortTrack, animate);
+      }
+    };
+
+    requestAnimationFrame(() => syncIndicators(false));
+    const onResize = () => syncIndicators(false);
+    window.addEventListener('resize', onResize, { passive: true });
+    pageCleanups.push(() => window.removeEventListener('resize', onResize));
+
+    // 02 + 03 + 09 + 12: Filter tabs with sliding indicator & directional slide
+    filterBtns.forEach((btn) => {
+      const onClick = () => {
+        const nextFilter = btn.dataset.filter ?? 'all';
+        const nextIdx = Number(btn.dataset.tabIndex ?? '0');
+        if (nextFilter === activeFilter) return;
+
+        const direction: 1 | -1 = nextIdx >= activeFilterIdx ? 1 : -1;
+        activeFilter = nextFilter;
+        activeFilterIdx = nextIdx;
+
+        filterBtns.forEach((b) => {
+          const isAct = b === btn;
+          b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+          b.classList.toggle('text-ink-primary', isAct);
+          b.classList.toggle('text-ink-secondary', !isAct);
+        });
+        syncIndicators(true);
+
+        const cards = getCards();
+        const visible: HTMLElement[] = [];
+
+        flipElements(
+          cards,
+          () => {
+            cards.forEach((card) => {
+              const match = activeFilter === 'all' || card.dataset.category === activeFilter;
+              card.classList.toggle('hidden', !match);
+              if (match) visible.push(card);
+            });
+          },
+          { duration: 280 }
+        );
+
+        animateSlideDirection(visible, direction, { distance: 14, duration: 240, stagger: 20 });
+
+        if (countEl) {
+          animateCounter(countEl, visible.length, { duration: 360, pad: 2 });
+        }
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', visible.length > 0);
+        }
+      };
+
+      btn.addEventListener('click', onClick);
+      pageCleanups.push(() => btn.removeEventListener('click', onClick));
+    });
+
+    const applySort = (sortId: string, recordUndo: boolean) => {
+      const cards = getCards();
+      const prevIds = cards.map((c) => c.dataset.id ?? '');
+      const prevSort = activeSort;
+
+      activeSort = sortId;
+      sortBtns.forEach((b) => {
+        const isAct = b.dataset.sort === sortId;
+        b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        b.classList.toggle('text-ink-primary', isAct);
+        b.classList.toggle('text-ink-muted', !isAct);
+      });
+      syncIndicators(true);
+
+      const sorted = [...cards].sort((a, b) => {
+        if (sortId === 'year') {
+          return Number(b.dataset.year ?? 0) - Number(a.dataset.year ?? 0);
+        }
+        if (sortId === 'title') {
+          return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
+        }
+        return Number(a.dataset.order ?? 0) - Number(b.dataset.order ?? 0);
+      });
+
+      flipElements(
+        cards,
+        () => {
+          sorted.forEach((el) => grid.appendChild(el));
+        },
+        { duration: 340, easing: EASE_OUT }
+      );
+
+      saveOrder();
+
+      if (recordUndo) {
+        const label = sortId === 'year' ? 'Sorted by Year' : sortId === 'title' ? 'Sorted A–Z' : 'Reset to default';
+        showUndo(label, { ids: prevIds, sort: prevSort });
+      }
+    };
+
+    // 10 + 12: Animated FLIP sorting
+    sortBtns.forEach((btn) => {
+      const onClick = () => {
+        const nextSort = btn.dataset.sort ?? 'default';
+        if (nextSort === activeSort) return;
+        applySort(nextSort, true);
+      };
+      btn.addEventListener('click', onClick);
+      pageCleanups.push(() => btn.removeEventListener('click', onClick));
+    });
+
+    // 13: Undo button handler
+    if (undoBtn) {
+      const onUndo = () => {
+        if (!undoSnapshot) return;
+        const { ids, sort } = undoSnapshot;
+        const cards = getCards();
+        const byId = new Map(cards.map((c) => [c.dataset.id ?? '', c]));
+
+        activeSort = sort;
+        sortBtns.forEach((b) => {
+          const isAct = b.dataset.sort === sort;
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+          b.classList.toggle('text-ink-primary', isAct);
+          b.classList.toggle('text-ink-muted', !isAct);
+        });
+        syncIndicators(true);
+
+        flipElements(
+          cards,
+          () => {
+            ids.forEach((id) => {
+              const el = byId.get(id);
+              if (el) grid.appendChild(el);
+            });
+          },
+          { duration: 340, easing: EASE_OUT }
+        );
+
+        saveOrder();
+        hideUndo();
+      };
+      undoBtn.addEventListener('click', onUndo);
+      pageCleanups.push(() => undoBtn.removeEventListener('click', onUndo));
+    }
+
+    // 11 + 12: Lightweight Pointer Drag & Drop with live FLIP sibling reflow + keyboard reorder
+    const bindDragHandles = () => {
+      getCards().forEach((card) => {
+        const handle = card.querySelector<HTMLButtonElement>('[data-drag-handle]');
+        if (!handle) return;
+
+        // Keyboard reorder for accessibility
+        const onKeyDown = (e: KeyboardEvent) => {
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+          e.preventDefault();
+          const visible = getCards().filter((c) => !c.classList.contains('hidden'));
+          const idx = visible.indexOf(card);
+          if (idx === -1) return;
+          const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
+          const nextIdx = Math.max(0, Math.min(visible.length - 1, idx + delta));
+          if (nextIdx === idx) return;
+
+          const prevIds = getCards().map((c) => c.dataset.id ?? '');
+          const target = visible[nextIdx];
+          flipElements(
+            visible,
+            () => {
+              if (delta < 0) {
+                grid.insertBefore(card, target);
+              } else {
+                grid.insertBefore(card, target.nextSibling);
+              }
+            },
+            { duration: 280 }
+          );
+          handle.focus();
+          saveOrder();
+          showUndo('Card reordered', { ids: prevIds, sort: activeSort });
+        };
+
+        // Pointer drag
+        const onPointerDown = (e: PointerEvent) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          e.preventDefault();
+          handle.setPointerCapture(e.pointerId);
+
+          const startIds = getCards().map((c) => c.dataset.id ?? '');
+          const startRect = card.getBoundingClientRect();
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let offsetX = 0;
+          let offsetY = 0;
+          let moved = false;
+          let rafId: number | null = null;
+          let lastClientX = startX;
+          let lastClientY = startY;
+
+          card.classList.add('drag-card-dragging');
+
+          const updatePosition = () => {
+            rafId = null;
+            const currentRect = card.getBoundingClientRect();
+            const layoutLeft = currentRect.left - offsetX;
+            const layoutTop = currentRect.top - offsetY;
+            offsetX = lastClientX - startX + (startRect.left - layoutLeft);
+            offsetY = lastClientY - startY + (startRect.top - layoutTop);
+            card.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(1.015)`;
+
+            // Hit-test visible siblings to trigger live FLIP swap
+            const siblings = getCards().filter((c) => c !== card && !c.classList.contains('hidden'));
+            for (const sib of siblings) {
+              const r = sib.getBoundingClientRect();
+              if (
+                lastClientX >= r.left &&
+                lastClientX <= r.right &&
+                lastClientY >= r.top &&
+                lastClientY <= r.bottom
+              ) {
+                const all = getCards();
+                const cardIdx = all.indexOf(card);
+                const sibIdx = all.indexOf(sib);
+                if (cardIdx !== -1 && sibIdx !== -1) {
+                  moved = true;
+                  const oldCardRect = card.getBoundingClientRect();
+                  flipElements(
+                    siblings,
+                    () => {
+                      if (cardIdx < sibIdx) {
+                        grid.insertBefore(card, sib.nextSibling);
+                      } else {
+                        grid.insertBefore(card, sib);
+                      }
+                    },
+                    { duration: 240 }
+                  );
+                  // Keep dragged card visually glued under pointer after DOM swap
+                  const newCardRect = card.getBoundingClientRect();
+                  offsetX += oldCardRect.left - newCardRect.left;
+                  offsetY += oldCardRect.top - newCardRect.top;
+                  card.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(1.015)`;
+                }
+                break;
+              }
+            }
+          };
+
+          const onPointerMove = (ev: PointerEvent) => {
+            lastClientX = ev.clientX;
+            lastClientY = ev.clientY;
+            if (rafId === null) {
+              rafId = requestAnimationFrame(updatePosition);
+            }
+          };
+
+          const finishDrag = () => {
+            if (rafId !== null) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+            window.removeEventListener('pointermove', onPointerMove);
+            window.removeEventListener('pointerup', finishDrag);
+            window.removeEventListener('pointercancel', finishDrag);
+
+            const fromTransform = card.style.transform || 'translate3d(0, 0, 0)';
+            card.style.transform = '';
+            card.classList.remove('drag-card-dragging');
+
+            runInterruptible(
+              card,
+              'drop-settle',
+              [{ transform: fromTransform }, { transform: 'translate3d(0, 0, 0) scale(1)' }],
+              { duration: 260, easing: EASE_OUT }
+            );
+
+            if (moved) {
+              saveOrder();
+              showUndo('Project order updated', { ids: startIds, sort: activeSort });
+            }
+          };
+
+          window.addEventListener('pointermove', onPointerMove, { passive: true });
+          window.addEventListener('pointerup', finishDrag, { once: true });
+          window.addEventListener('pointercancel', finishDrag, { once: true });
+        };
+
+        handle.addEventListener('keydown', onKeyDown);
+        handle.addEventListener('pointerdown', onPointerDown);
+        pageCleanups.push(() => {
+          handle.removeEventListener('keydown', onKeyDown);
+          handle.removeEventListener('pointerdown', onPointerDown);
+        });
+      });
+    };
+
+    bindDragHandles();
+    pageCleanups.push(hideUndo);
+  };
+
+  document.addEventListener('astro:page-load', initProjectsPage);
+  document.addEventListener('astro:before-swap', cleanupProjects);
 </script>

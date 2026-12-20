@@ -21,17 +21,65 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
       </p>
     </div>
 
-    <section class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div class="bento-card p-5">
-        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Education</p>
-        <p class="mt-2 text-sm font-medium text-ink-primary">Telkom University</p>
-        <p class="mt-0.5 text-sm text-ink-secondary">Information Technology · 2026</p>
+    <section data-expand-grid class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div data-expand-card data-expanded="false" class="bento-card p-5">
+        <button
+          type="button"
+          data-expand-trigger
+          aria-expanded="false"
+          class="press-tactile flex w-full items-start justify-between gap-3 text-left focus:outline-none"
+        >
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Education</p>
+            <p class="mt-2 text-sm font-medium text-ink-primary">Telkom University</p>
+            <p class="mt-0.5 text-sm text-ink-secondary">Information Technology · 2026</p>
+          </div>
+          <svg
+            class="expand-chevron mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div data-expand-body hidden class="mt-4 border-t border-border-subtle pt-3 text-sm leading-relaxed text-ink-secondary">
+          Focused on web engineering, command-line utilities, UI/UX studies, and CTF security practice.
+        </div>
       </div>
 
-      <div class="bento-card p-5">
-        <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Location</p>
-        <p class="mt-2 text-sm font-medium text-ink-primary">{site.location}</p>
-        <p class="mt-0.5 text-sm text-ink-secondary">WIB (UTC+7)</p>
+      <div data-expand-card data-expanded="false" class="bento-card p-5">
+        <button
+          type="button"
+          data-expand-trigger
+          aria-expanded="false"
+          class="press-tactile flex w-full items-start justify-between gap-3 text-left focus:outline-none"
+        >
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-ink-muted">Location</p>
+            <p class="mt-2 text-sm font-medium text-ink-primary">{site.location}</p>
+            <p class="mt-0.5 text-sm text-ink-secondary">WIB (UTC+7)</p>
+          </div>
+          <svg
+            class="expand-chevron mt-0.5 h-4 w-4 shrink-0 text-ink-muted"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </button>
+        <div data-expand-body hidden class="mt-4 border-t border-border-subtle pt-3 text-sm leading-relaxed text-ink-secondary">
+          Open to discussions, collaboration, and learning opportunities across web, CLI, and design projects.
+        </div>
       </div>
     </section>
 
@@ -45,7 +93,9 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 href={link.href}
                 target={link.href.startsWith('http') ? '_blank' : undefined}
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                class="group inline-flex min-h-[44px] items-center gap-2 text-sm text-ink-secondary transition-colors hover:text-white"
+                data-magnetic
+                data-magnetic-strength="3"
+                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary transition-colors hover:text-white"
               >
                 <SocialIcon name={link.label} class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white" />
                 <span>{link.label}</span>

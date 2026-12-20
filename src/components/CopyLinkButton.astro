@@ -1,0 +1,47 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = 'Copy link' } = Astro.props;
+---
+
+<button
+  type="button"
+  data-copy-btn
+  data-copied="false"
+  data-magnetic
+  data-magnetic-strength="3"
+  class="press-tactile inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-border-subtle bg-surface px-3.5 font-mono text-xs text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+>
+  <span class="relative inline-flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+    <svg
+      class="copy-icon-link absolute inset-0 h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+    <svg
+      class="copy-icon-check absolute inset-0 h-4 w-4 text-accent"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  </span>
+  <span>{label}</span>
+  <span class="expand-btn-extra" aria-hidden="true">
+    <span class="pl-1 text-accent">· Copied</span>
+  </span>
+  <span data-copy-status class="sr-only" aria-live="polite"></span>
+</button>
