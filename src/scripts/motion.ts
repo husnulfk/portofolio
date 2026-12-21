@@ -78,10 +78,20 @@ export function initPageEntrance(): () => void {
           opacity: 0,
           duration: 0.52,
           ease: 'back.out(2.2)',
-          clearProps: 'transform,opacity',
+          clearProps: 'y',
         },
         heroWords.length > 0 ? '-=0.52' : 0
       );
+
+      // Smooth noticeable fade idle after the drop-in settles (kept separate from tl so tl stays finite)
+      gsap.to(heroDot, {
+        opacity: 0.12,
+        duration: 1.35,
+        delay: 0.95,
+        ease: 'sine.inOut',
+        repeat: -1,
+        yoyo: true,
+      });
     }
 
     if (targets.length > 0) {
