@@ -40,6 +40,33 @@ const pageTitle = title === site.name ? `${site.name}` : `${title} / ${site.name
       rel="stylesheet"
     />
     <title>{pageTitle}</title>
+    <script is:inline>
+      (() => {
+        const getTheme = () => {
+          try {
+            const stored = localStorage.getItem('theme');
+            if (stored === 'light' || stored === 'dark') return stored;
+          } catch {}
+          return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        };
+        const syncThemeColor = (doc, theme) => {
+          const meta = doc.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f5f1' : '#101010');
+        };
+        const theme = getTheme();
+        document.documentElement.dataset.theme = theme;
+        syncThemeColor(document, theme);
+
+        if (!window.__themeSwapBound) {
+          window.__themeSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            const active = document.documentElement.dataset.theme || getTheme();
+            event.newDocument.documentElement.dataset.theme = active;
+            syncThemeColor(event.newDocument, active);
+          });
+        }
+      })();
+    </script>
     <ClientRouter />
   </head>
   <body class="flex min-h-dvh flex-col bg-canvas text-ink-primary antialiased">

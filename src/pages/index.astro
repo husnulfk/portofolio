@@ -123,7 +123,7 @@ const affiliationWords = site.affiliation.split(' ');
               <div class="flex items-baseline justify-between gap-3">
                 <h3
                   transition:name={`project-title-${leadProject.id}`}
-                  class="font-serif text-2xl tracking-[-0.015em] text-ink-primary transition-colors group-hover:text-white"
+                  class="font-serif text-2xl tracking-[-0.015em] text-ink-primary transition-colors group-hover:text-accent"
                 >
                   {leadProject.data.title}
                 </h3>
@@ -169,7 +169,7 @@ const affiliationWords = site.affiliation.split(' ');
                 <div class="mt-3.5 flex items-baseline justify-between gap-3">
                   <h3
                     transition:name={`project-title-${project.id}`}
-                    class="text-lg font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white"
+                    class="text-lg font-medium tracking-tight text-ink-primary transition-colors group-hover:text-accent"
                   >
                     {project.data.title}
                   </h3>
@@ -212,7 +212,7 @@ const affiliationWords = site.affiliation.split(' ');
               <div class="mt-3.5 flex items-baseline justify-between gap-3">
                 <h3
                   transition:name={`project-title-${project.id}`}
-                  class="text-base font-medium tracking-tight text-ink-primary transition-colors group-hover:text-white"
+                  class="text-base font-medium tracking-tight text-ink-primary transition-colors group-hover:text-accent"
                 >
                   {project.data.title}
                 </h3>
@@ -249,7 +249,7 @@ const affiliationWords = site.affiliation.split(' ');
             <li>
               <a
                 href="/writeups"
-                class="group flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:text-white"
+                class="group flex min-h-[48px] items-center justify-between gap-3 py-2.5 text-sm transition-colors"
               >
                 <span class="text-ink-primary transition-colors group-hover:text-accent">
                   {category}
@@ -290,11 +290,11 @@ const affiliationWords = site.affiliation.split(' ');
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 data-magnetic
                 data-magnetic-strength="3"
-                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-white hover:underline"
+                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-ink-primary hover:underline"
               >
                 <SocialIcon
                   name={link.label}
-                  class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white"
+                  class="h-4 w-4 text-ink-muted transition-colors group-hover:text-ink-primary"
                 />
                 <span>{link.label}</span>
               </a>

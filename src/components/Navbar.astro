@@ -20,7 +20,7 @@ function isActive(href: string): boolean {
   <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-6 lg:px-8">
     <a
       href="/"
-      class="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium tracking-tight text-ink-primary transition-colors hover:text-white"
+      class="inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium tracking-tight text-ink-primary transition-opacity hover:opacity-80"
     >
       <img
         src={site.avatar}
@@ -34,58 +34,103 @@ function isActive(href: string): boolean {
       <span>{site.name}</span>
     </a>
 
-    <!-- Desktop navigation with GPU sliding indicator -->
-    <nav
-      id="desktop-nav-track"
-      aria-label="Primary"
-      class="tab-track hidden items-center gap-1 sm:flex"
-    >
-      <span
-        id="desktop-nav-indicator"
-        class="tab-indicator rounded-lg border border-border-subtle bg-surface"
-        aria-hidden="true"
-      ></span>
-      {
-        navItems.map((item) => (
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            data-nav-item
-            class:list={[
-              'press-tactile relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm transition-colors',
-              isActive(item.href)
-                ? 'font-medium text-ink-primary'
-                : 'text-ink-secondary hover:text-ink-primary',
-            ]}
-          >
-            {item.label}
-          </a>
-        ))
-      }
-    </nav>
-
-    <!-- Mobile menu button (44px+ touch target, single-SVG hamburger <-> X morph) -->
-    <button
-      id="mobile-menu-toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="mobile-nav-panel"
-      aria-label="Toggle navigation menu"
-      class="press-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-primary transition-colors hover:border-border-strong sm:hidden"
-    >
-      <svg
-        class="h-5 w-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        aria-hidden="true"
+    <div class="flex items-center gap-2">
+      <!-- Desktop navigation with GPU sliding indicator -->
+      <nav
+        id="desktop-nav-track"
+        aria-label="Primary"
+        class="tab-track hidden items-center gap-1 sm:flex"
       >
-        <line x1="4" y1="7" x2="20" y2="7" class="morph-line morph-line-top" />
-        <line x1="4" y1="17" x2="20" y2="17" class="morph-line morph-line-bottom" />
-      </svg>
-    </button>
+        <span
+          id="desktop-nav-indicator"
+          class="tab-indicator rounded-lg border border-border-subtle bg-surface"
+          aria-hidden="true"
+        ></span>
+        {
+          navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              data-nav-item
+              class:list={[
+                'press-tactile relative z-10 inline-flex min-h-[44px] items-center rounded-lg px-3.5 text-sm transition-colors',
+                isActive(item.href)
+                  ? 'font-medium text-ink-primary'
+                  : 'text-ink-secondary hover:text-ink-primary',
+              ]}
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Theme toggle button (44px+ touch target, morphing sun/moon SVG) -->
+      <button
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle color theme"
+        title="Toggle color theme"
+        aria-pressed="false"
+        class="press-tactile relative inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-secondary transition-colors hover:border-border-strong hover:text-ink-primary"
+      >
+        <svg
+          class="theme-icon-sun absolute h-[18px] w-[18px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+        <svg
+          class="theme-icon-moon absolute h-[18px] w-[18px]"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <!-- Mobile menu button (44px+ touch target, single-SVG hamburger <-> X morph) -->
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+        aria-label="Toggle navigation menu"
+        class="press-tactile inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-border-subtle bg-surface text-ink-primary transition-colors hover:border-border-strong sm:hidden"
+      >
+        <svg
+          class="h-5 w-5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <line x1="4" y1="7" x2="20" y2="7" class="morph-line morph-line-top" />
+          <line x1="4" y1="17" x2="20" y2="17" class="morph-line morph-line-bottom" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Mobile navigation drawer -->
@@ -160,6 +205,101 @@ function isActive(href: string): boolean {
         track.addEventListener('pointerleave', onLeave, { passive: true });
         navCleanups.push(() => track.removeEventListener('pointerleave', onLeave));
       }
+    }
+
+    // Theme toggle with View Transitions circular reveal (fallback: brief color fade)
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    if (themeToggleBtn) {
+      let fallbackTimer: number | null = null;
+
+      const syncToggleLabel = (theme: 'light' | 'dark') => {
+        const label = theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+        themeToggleBtn.setAttribute('aria-label', label);
+        themeToggleBtn.setAttribute('title', label);
+        themeToggleBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+      };
+
+      const applyTheme = (nextTheme: 'light' | 'dark') => {
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem('theme', nextTheme);
+        } catch {
+          // Ignore restricted storage contexts
+        }
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', nextTheme === 'light' ? '#f6f5f1' : '#101010');
+        syncToggleLabel(nextTheme);
+      };
+
+      const currentTheme = (): 'light' | 'dark' =>
+        document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+
+      syncToggleLabel(currentTheme());
+
+      const onThemeClick = () => {
+        const nextTheme = currentTheme() === 'light' ? 'dark' : 'light';
+        if (prefersReducedMotion()) {
+          applyTheme(nextTheme);
+          return;
+        }
+
+        const doc = document as Document & {
+          startViewTransition?: (cb: () => void) => {
+            ready: Promise<void>;
+            finished: Promise<void>;
+          };
+        };
+
+        if (typeof doc.startViewTransition === 'function') {
+          const rect = themeToggleBtn.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+          const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+          );
+
+          document.documentElement.classList.add('theme-transitioning');
+          const transition = doc.startViewTransition(() => applyTheme(nextTheme));
+
+          transition.ready
+            .then(() => {
+              document.documentElement.animate(
+                {
+                  clipPath: [
+                    `circle(0px at ${x}px ${y}px)`,
+                    `circle(${endRadius}px at ${x}px ${y}px)`,
+                  ],
+                },
+                {
+                  duration: 480,
+                  easing: EASE_OUT,
+                  pseudoElement: '::view-transition-new(root)',
+                }
+              );
+            })
+            .catch(() => {});
+
+          transition.finished.finally(() => {
+            document.documentElement.classList.remove('theme-transitioning');
+          });
+        } else {
+          if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+          document.documentElement.classList.add('theme-fade-fallback');
+          applyTheme(nextTheme);
+          fallbackTimer = window.setTimeout(() => {
+            document.documentElement.classList.remove('theme-fade-fallback');
+            fallbackTimer = null;
+          }, 300);
+        }
+      };
+
+      themeToggleBtn.addEventListener('click', onThemeClick);
+      navCleanups.push(() => {
+        if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+        document.documentElement.classList.remove('theme-fade-fallback');
+        themeToggleBtn.removeEventListener('click', onThemeClick);
+      });
     }
 
     // Mobile drawer with single-SVG morphing icon (07) & interruptible open/close (12)

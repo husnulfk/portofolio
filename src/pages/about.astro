@@ -57,11 +57,11 @@ const activeLinks = site.links.filter((link) => Boolean(link.href));
                 rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                 data-magnetic
                 data-magnetic-strength="3"
-                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-white hover:underline"
+                class="press-tactile group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-2 text-sm text-ink-secondary underline-offset-4 transition-colors hover:text-ink-primary hover:underline"
               >
                 <SocialIcon
                   name={link.label}
-                  class="h-4 w-4 text-ink-muted transition-colors group-hover:text-white"
+                  class="h-4 w-4 text-ink-muted transition-colors group-hover:text-ink-primary"
                 />
                 <span>{link.label}</span>
               </a>
