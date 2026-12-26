@@ -1,0 +1,41 @@
+---
+title: "AgriLink Jabar"
+summary: "B2B horticultural supply chain platform with natural-language smart pooling, West Java price guardrails, and H-3 auto re-pooling"
+tagline: "B2B harvest pooling and price guardrails"
+category: "web"
+status: "featured"
+bentoSpan: "wide"
+year: "2026"
+stack: ["Go 1.25", "PostgreSQL 16", "Next.js 16", "TypeScript", "Tailwind CSS 4", "Docker"]
+repoUrl: "https://github.com/husnulfk/agrilink"
+coverImage: "/images/projects/agrilink.png"
+previewImages:
+  - "/images/projects/agrilink.png"
+  - "/images/projects/agrilink-2.png"
+  - "/images/projects/agrilink-3.png"
+order: 2
+draft: false
+---
+
+## Context
+
+Smallholder farmers harvest 10 to 150 kg per cycle, below wholesale B2B order thresholds. On the buyer side, culinary SMEs in Bogor hold fixed menu prices when chili spikes to Rp50.000/kg. Team PDF Cracker built **AgriLink Jabar** for **Tech League 2026 (GDGoC IPB University)** under the Software Development track (*Agentic Era: Human-AI Collaboration in the Digital Economy*). Six field interviews in Bogor shaped the scope: four culinary SMEs, KWT Azalea, and two BPP Dramaga agricultural practitioners.
+
+## Key Decisions
+
+- **Tool-calling AI sourcing with deterministic fallback:** `POST /v1/buyer/smart-pool-search` parses Indonesian buyer requests through `HTTPAIClient` (with a local rule fallback when the AI service times out). The Go API queries PostgreSQL for active stocks inside a 30 km Haversine radius, adds 5 to 10% buffer stock, and computes worst-case arrival freshness from harvest date and storage method.
+- **Grounded price guardrails (`GREEN` / `YELLOW` / `RED`):** The backend compares each buyer bid against curated 7-day Bapanas and SILINDA Jabar producer and consumer benchmarks. Bids below 85% of the producer reference trigger a red warning before checkout.
+- **Human-in-the-loop checkpoints and H-3 auto re-pooling:** Buyers review anonymized supplier allocations (`Petani #1 (Lembang)`) and lock pre-orders inside a 15-minute TTL with server-locked pricing and `Idempotency-Key`. Aggregators confirm or report shortfalls in private; deficits or 24-hour timeouts re-pool quota to backup stock within the same radius. Buyers verify actual handover weights (`POST /v1/orders/:id/handover`) before `BIGINT` Rupiah payouts and HPP invoices finalize.
+- **Dual-mode interface (`Mode Hulu` and `Mode Hilir`):** Local aggregators (Poktan, Gapoktan, and KWT coordinators) enter harvest plans through a mobile-first 4-input Indonesian form with 48px touch targets. Buyers run AI searches, read 7-day price charts, track countdown timers, and download HPP invoices. JWT RBAC isolates `FARMER` and `BUYER` routes.
+
+## Workspace Views
+
+![AgriLink Jabar 7-day Bapanas and SILINDA Jabar price benchmarks](/images/projects/agrilink-2.png)
+
+![AgriLink Jabar farmer workspace showing quota confirmation and stock list](/images/projects/agrilink-3.png)
+
+## Trade-offs & What's Next
+
+- **Curated local price snapshots:** Bapanas and SILINDA Jabar benchmarks run on a seeded PostgreSQL snapshot instead of live government API sync.
+- **Wholesale volume threshold:** MVP v1.1 serves caterers and collective kitchens; micro food stalls buying 4 to 35 kg per week need multi-buyer demand pooling.
+- **Next step:** Add multi-buyer demand pooling, buyer commitment escrow for H-1 pickups, and DKPP harvest report exports for KWT coordinators.
